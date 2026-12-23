@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://limelightstudio.studio/images/og-cover.jpg">
 <meta name="theme-color" content="#24070f">
 <link rel="apple-touch-icon" href="images/favicon.png">
-<meta name="claude:search" content="A website for Limelight Studio, a wedding photography and cinematography studio in Baridhara DOHS, Dhaka. Visitors browse a bridal and holud portfolio, compare photography packages with prices in taka, send a booking enquiry, and buy Lightroom preset packs by paying with bKash or Nagad and uploading a payment screenshot. Deep maroon and gold with elegant serif lettering, like a luxury wedding photographer's portfolio site.">
+<meta name="claude:search" content="A website for Limelight Studio, a wedding photography and cinematography studio in Baridhara DOHS, Dhaka. Visitors browse a bridal and holud portfolio, compare photography packages with prices in taka, send a booking enquiry, and follow a link to the studio's Lightroom presets page. Deep maroon and gold with elegant serif lettering, like a luxury wedding photographer's portfolio site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ nav .btn{min-height:42px;padding:0 18px}
    <span><b>LIMELIGHT</b><small>STUDIO</small></span>
   </a>
   <div class="links" id="links">
-   <a href="#work">Portfolio</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#presets">Presets</a><a href="#about">Studio</a><a href="#contact">Contact</a>
+   <a href="#work">Portfolio</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="presets.html">Presets</a><a href="#about">Studio</a><a href="#contact">Contact</a>
   </div>
   <a class="btn" href="#contact">Book a date</a>
   <button id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -200,84 +200,17 @@ dialog .nav button{width:44px;height:44px;border:1px solid var(--line);backgroun
 </section>
 
 <style>
-#presets{background:var(--bg2);font-family:"Hind Siliguri",Jost,sans-serif}
-#presets h2,#presets h3{font-family:"Hind Siliguri","Cormorant Garamond",serif;font-weight:600;line-height:1.2}
-#presets h2{font-size:clamp(30px,4vw,44px)}
-.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:36px}
-.pr .card h3{font-size:23px}
-.pr .sub{color:var(--mute);margin:6px 0 0;font-size:15.5px}
-.pr .card li{font-size:15.5px}
-.pr .old{color:var(--mute);text-decoration:line-through;font-size:18px;margin-left:8px;font-family:"Hind Siliguri",sans-serif}
-.pr .card button{width:100%}
-.order{display:none;align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;margin-top:34px}
-.order.show{display:grid}
-.pay{background:var(--deep);border:1px solid var(--line);padding:26px}
-.pay h3{font-size:22px;margin-bottom:6px}
-.pay p{color:var(--mute);margin:0 0 14px;font-size:15.5px}
-.num{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
-.num small{display:block;color:var(--gold);font-size:13.5px}
-.num b{font:600 22px Jost,sans-serif;letter-spacing:.03em}
-.num button{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:2px;cursor:pointer;font:500 14px "Hind Siliguri",sans-serif}
-.due{display:flex;justify-content:space-between;align-items:center;background:rgba(212,174,92,.14);border:1px solid var(--line);padding:14px 18px;margin:8px 0 14px}
-.due b{font:600 32px "Cormorant Garamond",serif;color:var(--gold2)}
-.warn{font-size:14px!important}
-#presetForm{font-family:"Hind Siliguri",Jost,sans-serif}
-#presetForm .seg{display:flex;gap:8px}
-#presetForm .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);background:var(--deep);cursor:pointer;color:var(--ink)}
-#presetForm .seg input{width:auto;min-height:0;accent-color:var(--gold)}
-#presetForm .seg label:has(input:checked){border-color:var(--gold);background:rgba(212,174,92,.14)}
-.drop{position:relative;display:grid;place-items:center;gap:6px;min-height:120px;border:1.5px dashed var(--line);background:var(--deep);text-align:center;padding:16px;cursor:pointer;color:var(--mute)}
-.drop.over{border-color:var(--gold)}
-.drop img{max-height:160px;width:auto}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
-.err{grid-column:1/-1;color:#ffb4a8;margin:0;min-height:0}
-.done{grid-column:1/-1;display:none;background:var(--deep);border:1px solid var(--gold);padding:22px}
-.done.show{display:block}
-.done b{font-size:20px;color:var(--gold2)}
-.done p{margin:8px 0 0;color:var(--mute)}
-@media(max-width:860px){.order{grid-template-columns:1fr}}
+.tz{background:linear-gradient(90deg,#3a0d19,#24070f);border-block:1px solid var(--line);padding:clamp(48px,6vw,72px) 0;font-family:"Hind Siliguri",Jost,sans-serif}
+.tz .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.tz h2{font-family:"Hind Siliguri",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.25}
+.tz p{margin:8px 0 0;color:var(--mute);max-width:40em}
 </style>
-<section id="presets" lang="bn">
+<section class="tz" lang="bn">
  <div class="wrap">
-  <p class="kick">Lightroom Presets</p>
-  <h2>আমাদের ওয়েডিং লুক, এখন আপনার ছবিতে</h2>
-  <p style="color:var(--mute);max-width:42em;margin:14px 0 0">Limelight Studio-র নিজস্ব কালার গ্রেডিং প্রিসেট। পেমেন্ট করে স্ক্রিনশট জমা দিন, আমরা যাচাই করলেই ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।</p>
-  <div class="pr" id="pr"></div>
-
-  <div class="order" id="order">
-   <div class="pay">
-    <h3>পেমেন্টের নির্দেশনা</h3>
-    <p>নিচের যেকোনো একটি নম্বরে <b>Send Money</b> করুন। পাঠানোর পরিমাণ নির্বাচিত প্যাকেজের দামের সমান হতে হবে।</p>
-    <div id="nums"></div>
-    <div class="due"><span>পাঠাতে হবে</span><b id="due"></b></div>
-    <p class="warn">পেমেন্ট শেষে মেসেজ বা অ্যাপের হিস্ট্রি থেকে <b>TrxID</b> কপি করে রাখুন। এটি ছাড়া অর্ডার যাচাই করা সম্ভব নয়।</p>
-   </div>
-   <form id="presetForm" novalidate>
-    <label class="full">প্যাকেজ<select id="pPkg"></select></label>
-    <label>আপনার নাম<input id="pName" required autocomplete="name"></label>
-    <label>মোবাইল নম্বর<input id="pPhone" type="tel" inputmode="tel" required autocomplete="tel"></label>
-    <label class="full">ইমেইল (এখানেই প্রিসেট লিংক যাবে)<input id="pEmail" type="email" required autocomplete="email"></label>
-    <div class="full"><span style="font-size:14px;color:var(--mute)">কোথা থেকে পাঠিয়েছেন</span>
-     <div class="seg" style="margin-top:6px"><label><input type="radio" name="pm" value="bKash" checked> bKash</label><label><input type="radio" name="pm" value="Nagad"> Nagad</label></div>
-    </div>
-    <label>যে নম্বর থেকে পাঠিয়েছেন<input id="pSender" type="tel" inputmode="tel" required placeholder="01XXXXXXXXX"></label>
-    <label>TrxID<input id="pTrx" required autocapitalize="characters" placeholder="যেমন 9KJ4XQ2B7M"></label>
-    <label class="full drop" id="drop">
-     <input id="pFile" type="file" accept="image/*" required>
-     <span id="dropTxt">পেমেন্টের স্ক্রিনশট এখানে দিন বা ক্লিক করে বাছাই করুন</span>
-    </label>
-    <p class="err" id="pErr" role="alert"></p>
-    <button class="btn full" type="submit" id="pSubmit">অর্ডার জমা দিন</button>
-    <div class="done" id="pDone" aria-live="polite">
-     <b>অর্ডার জমা হয়েছে!</b>
-     <p>অর্ডার আইডি: <strong id="pId"></strong></p>
-     <p>আমরা পেমেন্ট যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে আপনার ইমেইলে ডাউনলোড লিংক পাঠিয়ে দেব। Spam ফোল্ডারটিও দেখে নেবেন।</p>
-    </div>
-   </form>
-  </div>
+  <div><p class="kick">Lightroom Presets</p><h2>আমাদের ওয়েডিং কালার, এখন আপনার ছবিতে</h2><p>Limelight Studio-র নিজস্ব কালার গ্রেডিং প্রিসেট — Lightroom Mobile ও Desktop-এর জন্য।</p></div>
+  <a class="btn" href="presets.html">প্রিসেট দেখুন</a>
  </div>
 </section>
-
 <style>
 #about{background:var(--deep);border-block:1px solid var(--line)}
 .ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -432,63 +365,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('menu').addEventListener('click',()=>{const o=$('links').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);});
 $('links').addEventListener('click',()=>{$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false');});
 
-// ===== Presets: Apps Script deploy korar por "Web app URL" ta ekhane boshao =====
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxOyPBky9Jt6F1Rx9J9TlQ6jUK1yiJkFN0GwL9e0oqvAThDYNNYVFLR4Qner01HqAjVDA/exec';
-const PAY=[{m:'bKash',n:'01835951645'},{m:'Nagad',n:'01623957895'}];
-const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
-const presets=[
- {id:'pro60',n:'৬০+ প্রফেশনালি টিউনড প্রিসেট',sub:'ওয়েডিং ফটোর জন্য সম্পূর্ণ কালার গ্রেডিং কালেকশন',p:499,f:['৬০+ প্রফেশনাল ওয়েডিং কালার গ্রেডিং প্রিসেট','Adobe Lightroom Mobile ও Desktop সাপোর্ট','ইনস্টল করেই ব্যবহারের উপযোগী']},
- {id:'sk8',n:'৮+ SK সিগনেচার প্রিসেট',sub:'বিশেষভাবে বাছাই করা সিগনেচার লুক',p:499,f:['৮+ SK সিগনেচার প্রিসেট','ওয়েডিং ফটোর জন্য আলাদা স্টাইলের লুক','ইনস্টল করেই ব্যবহারের উপযোগী']},
- {id:'bundle',n:'ফুল বান্ডেল (দুই কালেকশন)',sub:'দুই কালেকশন একসাথে, ২৯৯ টাকা সাশ্রয়',p:699,old:998,star:1,f:['৬০+ প্রফেশনাল প্রিসেট ও ৮+ SK সিগনেচার প্রিসেট','দুই কালেকশনের সব প্রিসেট একসাথে','আলাদা কিনলে ৳৯৯৮, বান্ডেলে মাত্র ৳৬৯৯']}
-];
-$('pr').innerHTML=presets.map(k=>`<div class="card${k.star?' star':''}">${k.star?'<span class="tag">সেরা মূল্য</span>':''}<h3>${k.n}</h3><p class="sub">${k.sub}</p><div class="price">৳${bn(k.p)}${k.old?`<span class="old">৳${bn(k.old)}</span>`:''}</div><ul>${k.f.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="btn${k.star?'':' ghost'}" data-buy="${k.id}">এই প্যাকেজ নিন</button></div>`).join('');
-$('pPkg').innerHTML=presets.map(k=>`<option value="${k.id}">${k.n} — ৳${bn(k.p)}</option>`).join('');
-$('nums').innerHTML=PAY.map(x=>`<div class="num"><div><small>${x.m} (Personal)</small><b>${x.n}</b></div><button type="button" data-copy="${x.n}">কপি</button></div>`).join('');
-const setDue=()=>{const k=presets.find(p=>p.id===$('pPkg').value);$('due').textContent='৳'+bn(k.p);};
-setDue();$('pPkg').addEventListener('change',setDue);
-$('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;$('pPkg').value=b.dataset.buy;setDue();$('order').classList.add('show');$('order').scrollIntoView({behavior:'smooth',block:'start'});});
-$('nums').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='কপি হয়েছে';}catch(_){b.textContent=b.dataset.copy;}setTimeout(()=>b.textContent='কপি',1800);});
 
-let shot=null;
-async function compress(file){
- const img=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(img.width,img.height));
- const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
- c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82);
-}
-async function pick(file){
- if(!file||!file.type.startsWith('image/')){$('pErr').textContent='শুধু ছবি (স্ক্রিনশট) দিন।';return;}
- try{shot=await compress(file);}catch(_){shot=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file);});}
- $('dropTxt').innerHTML='';const im=new Image();im.src=shot;im.alt='পেমেন্ট স্ক্রিনশট';$('dropTxt').append(im,document.createTextNode(' বদলাতে আবার ক্লিক করুন'));$('pErr').textContent='';
-}
-$('pFile').addEventListener('change',e=>pick(e.target.files[0]));
-['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over');}));
-['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
-$('drop').addEventListener('drop',e=>{e.preventDefault();pick(e.dataTransfer.files[0]);});
-
-$('presetForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const en=x=>x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
- const v=id=>en($(id).value.trim()),err=m=>{$('pErr').textContent=m;};
- const ph=id=>v(id).replace(/[\s-]/g,'').replace(/^\+?880/,'0').replace(/^00880/,'0');
- const trx=v('pTrx').toUpperCase().replace(/\s/g,'');
- if(!v('pName'))return err('আপনার নাম লিখুন।');
- if(!/^01\d{9}$/.test(ph('pPhone')))return err('সঠিক মোবাইল নম্বর দিন।');
- if(!/^\S+@\S+\.\S+$/.test(v('pEmail')))return err('সঠিক ইমেইল দিন — এখানেই লিংক যাবে।');
- if(!/^01\d{9}$/.test(ph('pSender')))return err('যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন।');
- if(!/^[A-Z0-9]{8,12}$/.test(trx))return err('TrxID সঠিক নয় (৮–১২ অক্ষর/সংখ্যা)।');
- if(!shot)return err('পেমেন্টের স্ক্রিনশট দিন।');
- if(SCRIPT_URL.startsWith('PASTE'))return err('অর্ডার সিস্টেম এখনো চালু হয়নি। Facebook পেজে মেসেজ দিন।');
- const btn=$('pSubmit');btn.disabled=true;btn.textContent='জমা হচ্ছে…';err('');
- try{
-  const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
-   package:v('pPkg'),name:v('pName'),phone:ph('pPhone'),email:v('pEmail'),
-   method:document.querySelector('input[name=pm]:checked').value,sender:ph('pSender'),trxId:trx,
-   mime:'image/jpeg',file:shot.split(',')[1]})});
-  const j=await r.json();
-  if(!j.ok)throw new Error(j.error||'');
-  $('pId').textContent=j.orderId;$('pDone').classList.add('show');btn.style.display='none';
- }catch(x){err(x.message||'জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');btn.disabled=false;btn.textContent='অর্ডার জমা দিন';}
-});
 $('yr').textContent=new Date().getFullYear();
 }
 </script>
