@@ -433,7 +433,7 @@ $('menu').addEventListener('click',()=>{const o=$('links').classList.toggle('ope
 $('links').addEventListener('click',()=>{$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false');});
 
 // ===== Presets: Apps Script deploy korar por "Web app URL" ta ekhane boshao =====
-const SCRIPT_URL='PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxOyPBky9Jt6F1Rx9J9TlQ6jUK1yiJkFN0GwL9e0oqvAThDYNNYVFLR4Qner01HqAjVDA/exec';
 const PAY=[{m:'bKash',n:'01835951645'},{m:'Nagad',n:'01623957895'}];
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const presets=[
@@ -467,20 +467,22 @@ $('drop').addEventListener('drop',e=>{e.preventDefault();pick(e.dataTransfer.fil
 
 $('presetForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const v=id=>$(id).value.trim(),err=m=>{$('pErr').textContent=m;};
+ const en=x=>x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+ const v=id=>en($(id).value.trim()),err=m=>{$('pErr').textContent=m;};
+ const ph=id=>v(id).replace(/[\s-]/g,'').replace(/^\+?880/,'0').replace(/^00880/,'0');
  const trx=v('pTrx').toUpperCase().replace(/\s/g,'');
  if(!v('pName'))return err('আপনার নাম লিখুন।');
- if(!/^01\d{9}$/.test(v('pPhone').replace(/[\s-]/g,'')))return err('সঠিক মোবাইল নম্বর দিন।');
+ if(!/^01\d{9}$/.test(ph('pPhone')))return err('সঠিক মোবাইল নম্বর দিন।');
  if(!/^\S+@\S+\.\S+$/.test(v('pEmail')))return err('সঠিক ইমেইল দিন — এখানেই লিংক যাবে।');
- if(!/^01\d{9}$/.test(v('pSender').replace(/[\s-]/g,'')))return err('যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন।');
+ if(!/^01\d{9}$/.test(ph('pSender')))return err('যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন।');
  if(!/^[A-Z0-9]{8,12}$/.test(trx))return err('TrxID সঠিক নয় (৮–১২ অক্ষর/সংখ্যা)।');
  if(!shot)return err('পেমেন্টের স্ক্রিনশট দিন।');
  if(SCRIPT_URL.startsWith('PASTE'))return err('অর্ডার সিস্টেম এখনো চালু হয়নি। Facebook পেজে মেসেজ দিন।');
  const btn=$('pSubmit');btn.disabled=true;btn.textContent='জমা হচ্ছে…';err('');
  try{
   const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
-   package:v('pPkg'),name:v('pName'),phone:v('pPhone'),email:v('pEmail'),
-   method:document.querySelector('input[name=pm]:checked').value,sender:v('pSender'),trxId:trx,
+   package:v('pPkg'),name:v('pName'),phone:ph('pPhone'),email:v('pEmail'),
+   method:document.querySelector('input[name=pm]:checked').value,sender:ph('pSender'),trxId:trx,
    mime:'image/jpeg',file:shot.split(',')[1]})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||'');
