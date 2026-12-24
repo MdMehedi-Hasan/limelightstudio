@@ -1,7 +1,7 @@
 /**
  * Limelight Studio — Preset order backend (Google Apps Script)
  *
- * Website theke order ashe (bKash/Nagad) -> screenshot Drive folder e save hoy -> "Orders" sheet e row jog hoy
+ * Website theke order ashe (bKash/Nagad/Bank) -> screenshot Drive folder e save hoy -> "Orders" sheet e row jog hoy
  * -> admin ke email jay. Sheet e Status "Approved" korle client er email e preset link chole jay.
  *
  * Setup: SETUP.md dekho. Shudhu niche CONFIG ta puron koro.
@@ -50,7 +50,7 @@ function setup() {
   DriveApp.getFolderById(CONFIG.UPLOAD_FOLDER_ID); // folder ID thik ache ki na check
 }
 
-/** Website theke order ashe (bKash/Nagad) ekhane. */
+/** Website theke order ashe (bKash/Nagad/Bank) ekhane. */
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -58,11 +58,13 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     const pkg = CONFIG.PACKAGES[d.package];
     const email = String(d.email || '').trim();
-    const trx = String(d.trxId || '').trim().toUpperCase();
+    const trx = String(d.trxId || '').trim().toUpperCase().replace(/\s/g, '');
+    const method = ['bKash', 'Nagad', 'Bank'].includes(d.method) ? d.method : 'bKash';
 
     if (!pkg) return out({ ok: false, error: 'Package pawa jay ni.' });
     if (!d.name || !/^\S+@\S+\.\S+$/.test(email)) return out({ ok: false, error: 'Nam ar sothik email din.' });
-    if (!/^[A-Z0-9]{8,12}$/.test(trx)) return out({ ok: false, error: 'TrxID ta sothik na.' });
+    const trxOk = method === 'Bank' ? /^[A-Z0-9\-\/]{4,30}$/.test(trx) : /^[A-Z0-9]{8,12}$/.test(trx);
+    if (!trxOk) return out({ ok: false, error: 'TrxID / reference number ta sothik na.' });
     if (!d.file || !/^image\//.test(d.mime || '')) return out({ ok: false, error: 'Payment screenshot upload korun.' });
 
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
@@ -79,18 +81,18 @@ function doPost(e) {
       Math.random().toString(36).slice(2, 6).toUpperCase();
     const ext = (d.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
     const file = DriveApp.getFolderById(CONFIG.UPLOAD_FOLDER_ID)
-      .createFile(Utilities.newBlob(bytes, d.mime, `${id}_${trx}.${ext}`));
+      .createFile(Utilities.newBlob(bytes, d.mime, `${id}_${trx.replace(/\//g, '-')}.${ext}`));
 
     sh.appendRow([new Date(), id, clean(d.name), email, clean(d.phone), pkg.name, pkg.price,
-      d.method === 'Nagad' ? 'Nagad' : 'bKash', clean(d.sender), trx, file.getUrl(), 'Pending', '', '']);
+      method, clean(d.sender), trx, file.getUrl(), 'Pending', '', '']);
 
     MailApp.sendEmail({
       to: CONFIG.ADMIN_EMAIL,
       subject: `Notun preset order ${id} — ${pkg.name} (${pkg.price} Tk)`,
       htmlBody: `<p><b>${esc(d.name)}</b> (${esc(email)}, ${esc(d.phone)})</p>
-        <p>Package: ${esc(pkg.name)} — ${pkg.price} Tk<br>${d.method === 'Nagad' ? 'Nagad' : 'bKash'} sender: ${esc(d.sender)}<br>TrxID: <b>${esc(trx)}</b></p>
+        <p>Package: ${esc(pkg.name)} — ${pkg.price} Tk<br>${method} sender: ${esc(d.sender)}<br>TrxID / Ref: <b>${esc(trx)}</b></p>
         <p><a href="${file.getUrl()}">Screenshot dekhun</a> · <a href="${SpreadsheetApp.getActive().getUrl()}">Orders sheet</a></p>
-        <p>bKash/Nagad app e TrxID mil kore Sheet e Status "Approved" korun — client automatic link peye jabe.</p>`
+        <p>bKash/Nagad app ba bank statement e TrxID mil kore Sheet e Status "Approved" korun — client automatic link peye jabe.</p>`
     });
 
     return out({ ok: true, orderId: id });
