@@ -393,11 +393,18 @@ const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxOyPBky9Jt6F1Rx9J9TlQ
 const PAY=[{m:'bKash (Personal)',n:'01835951645'},{m:'Nagad (Personal)',n:'01623957895'},{m:'ব্যাংক ট্রান্সফার',n:'1263915496001',d:'Limelight · The City Bank PLC<br>Gulshan Avenue Branch'}];
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const presets=[
- {id:'pro60',n:'৬০+ প্রফেশনালি টিউনড প্রিসেট',sub:'ওয়েডিং ফটোর জন্য সম্পূর্ণ কালার গ্রেডিং কালেকশন',p:499,f:['৬০+ প্রফেশনাল ওয়েডিং কালার গ্রেডিং প্রিসেট','Adobe Lightroom Mobile ও Desktop সাপোর্ট','ইনস্টল করেই ব্যবহারের উপযোগী']},
- {id:'sk8',n:'৮+ SK সিগনেচার প্রিসেট',sub:'বিশেষভাবে বাছাই করা সিগনেচার লুক',p:499,f:['৮+ SK সিগনেচার প্রিসেট','ওয়েডিং ফটোর জন্য আলাদা স্টাইলের লুক','ইনস্টল করেই ব্যবহারের উপযোগী']},
- {id:'bundle',n:'ফুল বান্ডেল (দুই কালেকশন)',sub:'দুই কালেকশন একসাথে, ২৯৯ টাকা সাশ্রয়',p:699,old:998,star:1,f:['৬০+ প্রফেশনাল প্রিসেট ও ৮+ SK সিগনেচার প্রিসেট','দুই কালেকশনের সব প্রিসেট একসাথে','আলাদা কিনলে ৳৯৯৮, বান্ডেলে মাত্র ৳৬৯৯']}
+ {id:'pro60',en:'60+ Professional Tuned Presets',n:'৬০+ প্রফেশনালি টিউনড প্রিসেট',sub:'ওয়েডিং ফটোর জন্য সম্পূর্ণ কালার গ্রেডিং কালেকশন',p:499,f:['৬০+ প্রফেশনাল ওয়েডিং কালার গ্রেডিং প্রিসেট','Adobe Lightroom Mobile ও Desktop সাপোর্ট','ইনস্টল করেই ব্যবহারের উপযোগী']},
+ {id:'sk8',en:'8+ SK Signature Presets',n:'৮+ SK সিগনেচার প্রিসেট',sub:'বিশেষভাবে বাছাই করা সিগনেচার লুক',p:499,f:['৮+ SK সিগনেচার প্রিসেট','ওয়েডিং ফটোর জন্য আলাদা স্টাইলের লুক','ইনস্টল করেই ব্যবহারের উপযোগী']},
+ {id:'bundle',en:'Full Bundle (both collections)',n:'ফুল বান্ডেল (দুই কালেকশন)',sub:'দুই কালেকশন একসাথে, ২৯৯ টাকা সাশ্রয়',p:699,old:998,star:1,f:['৬০+ প্রফেশনাল প্রিসেট ও ৮+ SK সিগনেচার প্রিসেট','দুই কালেকশনের সব প্রিসেট একসাথে','আলাদা কিনলে ৳৯৯৮, বান্ডেলে মাত্র ৳৬৯৯']}
 ];
 $('pr').innerHTML=presets.map(k=>`<div class="card${k.star?' star':''}">${k.star?'<span class="tag">সেরা মূল্য</span>':''}<h3>${k.n}</h3><p class="sub">${k.sub}</p><div class="price">৳${bn(k.p)}${k.old?`<span class="old">৳${bn(k.old)}</span>`:''}</div><ul>${k.f.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="btn${k.star?'':' ghost'}" data-buy="${k.id}">এই প্যাকেজ নিন</button></div>`).join('');
+// ===== GA4 ecommerce tracking (GTM dataLayer) =====
+const DL=()=>(window.dataLayer=window.dataLayer||[]);
+const gaItem=k=>({item_id:k.id,item_name:k.en,item_category:'Preset',price:Number(k.p),quantity:1});
+const ecom=(event,items,extra)=>{DL().push({ecommerce:null});DL().push(Object.assign({event,ecommerce:Object.assign({currency:'BDT',value:items.reduce((t,i)=>t+i.price*i.quantity,0),items},extra&&extra.ecommerce||{})},extra&&extra.top||{}));};
+const pkgById=id=>presets.find(k=>k.id===id);
+ecom('view_item',presets.map(gaItem));
+let checkoutStarted=false;
 $('pPkg').innerHTML=presets.map(k=>`<option value="${k.id}">${k.n} — ৳${bn(k.p)}</option>`).join('');
 $('nums').innerHTML=PAY.map(x=>`<div class="num"><div><small>${x.m}</small><b>${x.n}</b>${x.d?`<em>${x.d}</em>`:''}</div><button type="button" data-copy="${x.n}">কপি</button></div>`).join('');
 const pmv=()=>document.querySelector('input[name=pm]:checked').value;
@@ -405,7 +412,7 @@ const setPm=()=>{const b=pmv()==='Bank';$('lSender').textContent=b?'যে অ�
 document.querySelectorAll('input[name=pm]').forEach(r=>r.addEventListener('change',setPm));
 const setDue=()=>{const k=presets.find(p=>p.id===$('pPkg').value);$('due').textContent='৳'+bn(k.p);};
 setDue();$('pPkg').addEventListener('change',setDue);
-$('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k0=presets.find(k=>k.id===b.dataset.buy);(window.dataLayer=window.dataLayer||[]).push({event:'select_package',package_id:k0.id,package_name:k0.n,value:k0.p,currency:'BDT'});$('pPkg').value=b.dataset.buy;setDue();$('order').classList.add('show');$('order').scrollIntoView({behavior:'smooth',block:'start'});});
+$('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k0=pkgById(b.dataset.buy);ecom('add_to_cart',[gaItem(k0)]);$('pPkg').value=b.dataset.buy;setDue();$('order').classList.add('show');$('order').scrollIntoView({behavior:'smooth',block:'start'});});
 $('nums').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='কপি হয়েছে';}catch(_){b.textContent=b.dataset.copy;}setTimeout(()=>b.textContent='কপি',1800);});
 
 let shot=null;
@@ -424,6 +431,10 @@ $('pFile').addEventListener('change',e=>pick(e.target.files[0]));
 ['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
 $('drop').addEventListener('drop',e=>{e.preventDefault();pick(e.dataTransfer.files[0]);});
 
+$('presetForm').addEventListener('input',()=>{
+ if(checkoutStarted)return;checkoutStarted=true;
+ ecom('begin_checkout',[gaItem(pkgById($('pPkg').value))]);
+});
 $('presetForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const en=x=>x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
@@ -452,7 +463,16 @@ $('presetForm').addEventListener('submit',async e=>{
   $('okList').innerHTML='';
   rows.forEach(([k,val,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=val;if(c)dd.className=c;d.append(t,dd);$('okList').append(d);});
   $('okCopy').dataset.id=j.orderId;$('okCopy').textContent='আইডি কপি করুন';
-  (window.dataLayer=window.dataLayer||[]).push({event:'preset_order',order_id:j.orderId,package_id:pk.id,package_name:pk.n,value:pk.p,currency:'BDT',payment_method:pmv()});
+  let fired=[];try{fired=JSON.parse(sessionStorage.getItem('ll_purchases')||'[]');}catch(_){}
+  if(!fired.includes(j.orderId)){
+   const nm=v('pName').split(/\s+/);const e164=x=>'+880'+x.replace(/^0/,'');
+   ecom('purchase',[gaItem(pk)],{ecommerce:{transaction_id:j.orderId,payment_type:pmv()},top:{user_data:{
+    email:v('pEmail').toLowerCase(),phone_number:e164(ph('pPhone')),
+    address:{first_name:nm[0]||'',last_name:nm.slice(1).join(' '),country:'BD'}},
+    payment_sender:bank?v('pSender'):e164(ph('pSender')),transaction_ref:trx}});
+   try{fired.push(j.orderId);sessionStorage.setItem('ll_purchases',JSON.stringify(fired.slice(-20)));}catch(_){}
+  }
+  checkoutStarted=false; // notun order er jonno abar begin_checkout jabe
   $('okBox').showModal();
   // form reset — abar order kora jabe
   $('presetForm').reset();shot=null;$('dropTxt').textContent='পেমেন্টের স্ক্রিনশট বা ব্যাংক রিসিটের ছবি এখানে দিন বা ক্লিক করে বাছাই করুন';

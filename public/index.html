@@ -362,6 +362,12 @@ $('steps').innerHTML=st.map(s=>`<div><b>${s[0]}</b><p>${s[1]}</p></div>`).join('
 $('book').addEventListener('submit',e=>{
  e.preventDefault();
  const d=$('fDate').value;
+ const nm=$('fName').value.trim().split(/\s+/);const phn=$('fPhone').value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');
+ const sig=[$('fName').value,phn,d,$('fPkg').value,$('fMsg').value].join('|');
+ if(window.__leadSig!==sig){window.__leadSig=sig;
+ (window.dataLayer=window.dataLayer||[]).push({event:'Lead',form_name:'book_a_date',lead_id:'LEAD-'+Date.now().toString(36).toUpperCase(),booking_date:d||'',
+  booking_package:$('fPkg').value,booking_details:$('fMsg').value||'',
+  user_data:{phone_number:/^01\d{9}$/.test(phn)?'+880'+phn.slice(1):phn,address:{first_name:nm[0]||'',last_name:nm.slice(1).join(' ')}}});}
  const txt=`Hello Limelight Studio,\nName: ${$('fName').value}\nPhone: ${$('fPhone').value}\nEvent date: ${d||'Not fixed yet'}\nPackage: ${$('fPkg').value}\nDetails: ${$('fMsg').value||'—'}`;
  $('outTxt').textContent=txt;
  $('wa').href='https://wa.me/8801835951645?text='+encodeURIComponent(txt);
