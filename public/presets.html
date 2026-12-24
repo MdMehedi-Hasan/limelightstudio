@@ -247,10 +247,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .lic{display:flex!important;gap:10px;align-items:flex-start;font-size:14px!important;line-height:1.5}
 .lic input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--gold)}
 .err{grid-column:1/-1;color:#ffb4a8;margin:0;min-height:0}
-.done{grid-column:1/-1;display:none;background:var(--deep);border:1px solid var(--gold);padding:22px}
-.done.show{display:block}
-.done b{font-size:20px;color:var(--gold2)}
-.done p{margin:8px 0 0;color:var(--mute)}
+.okbox{width:min(92vw,480px);max-height:90vh;overflow:auto;border:1px solid var(--gold);background:var(--bg);color:var(--ink);padding:30px 26px 24px;border-radius:6px;font-family:"Hind Siliguri",Jost,sans-serif;text-align:center}
+.okbox::backdrop{background:rgba(10,2,5,.8)}
+.okic{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:rgba(212,174,92,.16);border:1px solid var(--gold);display:grid;place-items:center}
+.okic svg{width:30px;height:30px;fill:none;stroke:var(--gold2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.okbox h3{font:600 26px/1.2 "Hind Siliguri",serif;margin:0 0 8px;color:var(--gold2)}
+.oksub{color:var(--mute);margin:0 0 18px;font-size:15.5px}
+.okbox dl{margin:0 0 16px;text-align:left;border:1px solid var(--line);background:var(--deep)}
+.okbox dl div{display:flex;justify-content:space-between;gap:14px;padding:10px 14px;border-top:1px solid var(--line)}
+.okbox dl div:first-child{border-top:0}
+.okbox dt{color:var(--mute);font-size:14px;flex:none}
+.okbox dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.okbox dd.id{color:var(--gold2);font:600 17px Jost,sans-serif;letter-spacing:.03em}
+.oknote{font-size:13.5px;color:var(--mute);margin:0 0 18px;text-align:left}
+.okbtns{display:flex;gap:10px}.okbtns .btn{flex:1;min-width:0;padding:0 12px}
 @media(max-width:860px){.order{grid-template-columns:1fr}}
 </style>
 <section id="plans">
@@ -285,12 +295,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
     <p class="err" id="pErr" role="alert"></p>
     <label class="full lic"><input type="checkbox" id="pLic" required> <span>আমি রাজি যে এই প্রিসেট শুধু আমার নিজের কাজে ব্যবহার করব। ফাইল বা লিংক অন্য কাউকে দেওয়া, শেয়ার বা বিক্রি করা নিষেধ — প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে।</span></label>
     <button class="btn full" type="submit" id="pSubmit">অর্ডার জমা দিন</button>
-    <div class="done" id="pDone" aria-live="polite">
-     <b>অর্ডার জমা হয়েছে!</b>
-     <p>অর্ডার আইডি: <strong id="pId"></strong></p>
-     <p>আমরা পেমেন্ট যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে আপনার ইমেইলে ডাউনলোড লিংক পাঠিয়ে দেব। Spam ফোল্ডারটিও দেখে নেবেন।</p>
-    </div>
    </form>
+   <dialog class="okbox" id="okBox" aria-labelledby="okT">
+    <div class="okic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="okT">অর্ডার জমা হয়েছে!</h3>
+    <p class="oksub">ধন্যবাদ! আমরা পেমেন্ট যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে আপনার ইমেইলে প্রিসেট পাঠিয়ে দেব।</p>
+    <dl id="okList"></dl>
+    <p class="oknote">অর্ডার আইডিটি সংরক্ষণ করে রাখুন। ইমেইল না পেলে Spam ফোল্ডার দেখুন, তারপর এই আইডি দিয়ে <a href="https://www.facebook.com/limelightsk">Facebook পেজে</a> মেসেজ দিন।</p>
+    <div class="okbtns"><button type="button" class="btn ghost" id="okCopy">আইডি কপি করুন</button><button type="button" class="btn" id="okClose">ঠিক আছে</button></div>
+   </dialog>
   </div>
  </div>
 </section>
@@ -428,9 +441,21 @@ $('presetForm').addEventListener('submit',async e=>{
    mime:'image/jpeg',file:shot.split(',')[1]})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||'');
-  $('pId').textContent=j.orderId;$('pDone').classList.add('show');btn.style.display='none';
+  const pk=presets.find(k=>k.id===v('pPkg'));
+  const rows=[['অর্ডার আইডি',j.orderId,'id'],['প্যাকেজ',pk.n],['পরিমাণ','৳'+bn(pk.p)],['পেমেন্ট',{bKash:'bKash',Nagad:'Nagad',Bank:'ব্যাংক ট্রান্সফার'}[pmv()]],['TrxID / রেফারেন্স',trx],['ইমেইল',v('pEmail')]];
+  $('okList').innerHTML='';
+  rows.forEach(([k,val,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=val;if(c)dd.className=c;d.append(t,dd);$('okList').append(d);});
+  $('okCopy').dataset.id=j.orderId;$('okCopy').textContent='আইডি কপি করুন';
+  $('okBox').showModal();
+  // form reset — abar order kora jabe
+  $('presetForm').reset();shot=null;$('dropTxt').textContent='পেমেন্টের স্ক্রিনশট বা ব্যাংক রিসিটের ছবি এখানে দিন বা ক্লিক করে বাছাই করুন';
+  $('pPkg').value=pk.id;setDue();setPm();btn.disabled=false;btn.textContent='অর্ডার জমা দিন';
  }catch(x){err(x.message||'জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');btn.disabled=false;btn.textContent='অর্ডার জমা দিন';}
 });
+
+$('okClose').addEventListener('click',()=>$('okBox').close());
+$('okBox').addEventListener('click',e=>{if(e.target===$('okBox'))$('okBox').close();});
+$('okCopy').addEventListener('click',async()=>{const b=$('okCopy');try{await navigator.clipboard.writeText(b.dataset.id);b.textContent='কপি হয়েছে';}catch(_){b.textContent=b.dataset.id;}});
 
 // ===== Before / After: images/before-after/ e chobi rekhe ekhane jog koro =====
 const BA=[
