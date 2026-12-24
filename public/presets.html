@@ -139,7 +139,7 @@ body{font-family:"Hind Siliguri",Jost,system-ui,sans-serif}
 .ba{padding:clamp(64px,9vw,110px) 0}
 .ba h2{font-family:"Hind Siliguri",serif;font-weight:600;font-size:clamp(28px,3.6vw,42px);line-height:1.2}
 .ba .intro{color:var(--mute);max-width:40em;margin:12px 0 0}
-.bawrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;margin-top:34px;align-items:start}
+.bagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:34px}
 .cmp{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--deep);--p:50%;user-select:none;touch-action:pan-y}
 .cmp img{display:block;width:100%;height:auto;pointer-events:none}
 .cmp .bf{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
@@ -150,31 +150,15 @@ body{font-family:"Hind Siliguri",Jost,system-ui,sans-serif}
 .cmp .tg.l{left:14px}.cmp .tg.r{right:14px}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .cmp:has(input:focus-visible){outline:2px solid var(--gold2);outline-offset:3px}
-.thumbs{display:grid;gap:12px}
-.thumbs button{display:flex;gap:12px;align-items:center;padding:8px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);cursor:pointer;text-align:left;font:500 15px "Hind Siliguri",sans-serif;min-height:44px}
-.thumbs button[aria-pressed=true]{border-color:var(--gold);background:rgba(212,174,92,.12)}
-.thumbs img{width:64px;height:64px;object-fit:cover;flex:none}
 .bacap{margin:12px 0 0;color:var(--mute);font-size:15px}
-@media(max-width:820px){.bawrap{grid-template-columns:1fr}.thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.bagrid figure{margin:0}
 </style>
 <section class="ba" id="before-after" hidden>
  <div class="wrap">
   <p class="kick">আগে ও পরে</p>
   <h2>প্রিসেটের আগে আর পরে — নিজেই দেখুন</h2>
   <p class="intro">মাঝের দাগটা বাঁয়ে-ডানে টানুন। বাঁ পাশে আসল ছবি, ডান পাশে Limelight প্রিসেট দেওয়ার পর।</p>
-  <div class="bawrap">
-   <div>
-    <div class="cmp" id="cmp">
-     <img id="baA" alt="">
-     <div class="bf"><img id="baB" alt=""></div>
-     <div class="ln"></div>
-     <span class="tg l">আগে</span><span class="tg r">পরে</span>
-     <input type="range" id="baR" min="0" max="100" value="50" aria-label="আগে ও পরে তুলনার স্লাইডার">
-    </div>
-    <p class="bacap" id="baCap"></p>
-   </div>
-   <div class="thumbs" id="baT"></div>
-  </div>
+  <div class="bagrid" id="baG"></div>
  </div>
 </section>
 
@@ -449,12 +433,8 @@ const BA=[
 ];
 if(BA.length){
  $('before-after').hidden=false;
- const showBA=i=>{const x=BA[i];$('baA').src=x.a;$('baA').alt=x.c+' — প্রিসেটের পরে';$('baB').src=x.b;$('baB').alt=x.c+' — প্রিসেটের আগে';$('baCap').textContent=x.c;$('cmp').style.setProperty('--p','50%');$('baR').value=50;[...$('baT').children].forEach((t,j)=>t.setAttribute('aria-pressed',j===i));};
- $('baT').innerHTML=BA.length>1?BA.map((x,i)=>`<button type="button" data-i="${i}"><img src="${x.a}" alt="" loading="lazy">${x.c}</button>`).join(''):'';
- if(BA.length<2){$('baT').style.display='none';$('baT').parentElement.style.gridTemplateColumns='minmax(0,1fr)';}
- $('baT').addEventListener('click',e=>{const t=e.target.closest('button');if(t)showBA(+t.dataset.i);});
- $('baR').addEventListener('input',e=>$('cmp').style.setProperty('--p',e.target.value+'%'));
- showBA(0);
+ $('baG').innerHTML=BA.map((x,i)=>`<figure><div class="cmp"><img src="${x.a}" alt="${x.c} — প্রিসেটের পরে" loading="lazy"><div class="bf"><img src="${x.b}" alt="${x.c} — প্রিসেটের আগে" loading="lazy"></div><div class="ln"></div><span class="tg l">আগে</span><span class="tg r">পরে</span><input type="range" min="0" max="100" value="50" aria-label="${x.c}: আগে ও পরে তুলনা"></div><figcaption class="bacap">${x.c}</figcaption></figure>`).join('');
+ $('baG').addEventListener('input',e=>{if(e.target.type==='range')e.target.parentElement.style.setProperty('--p',e.target.value+'%');});
 }
 $('menu').addEventListener('click',()=>{const o=$('links').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);});
 $('links').addEventListener('click',()=>{$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false');});
