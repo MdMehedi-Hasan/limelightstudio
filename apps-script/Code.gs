@@ -212,9 +212,9 @@ function emailLayout(title, inner) {
 
 function p(html) { return `<p style="margin:0 0 14px;font-size:15.5px;line-height:1.7">${html}</p>`; }
 
-function button(label, url) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 18px"><tr><td style="background:${C.wine};border-radius:6px">
-    <a href="${url}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${label}</a>
+function button(label, url, full) {
+  return `<table role="presentation" ${full ? 'width="100%" ' : ''}cellpadding="0" cellspacing="0" style="margin:8px 0 18px"><tr><td align="center" style="background:${C.wine};border-radius:6px">
+    <a href="${url}" style="display:${full ? 'block' : 'inline-block'};padding:${full ? '15px' : '13px'} 26px;font-family:${FONT};font-size:${full ? '16px' : '15px'};font-weight:600;color:#ffffff;text-decoration:none;text-align:center">${label}</a>
   </td></tr></table>`;
 }
 
@@ -231,7 +231,7 @@ function approvedEmailHtml(o) {
     ${p('আপনার পেমেন্ট নিশ্চিত হয়েছে। Limelight Studio-র প্রিসেট বেছে নেওয়ার জন্য ধন্যবাদ!')}
     ${infoTable([['অর্ডার আইডি', o.id], ['প্যাকেজ', o.pkg.name], ['মূল্য', '৳' + o.pkg.price]])}
     ${o.zip ? p('📎 আপনার নামে তৈরি প্রিসেট এই ইমেইলের সাথে <b>ZIP ফাইল</b> হিসেবে দেওয়া আছে।') : ''}
-    ${o.link ? button('প্রিসেট ডাউনলোড করুন', o.link) + p(`<span style="font-size:13.5px;color:${C.mute}">লিংকটি শুধু <b>${esc(o.email)}</b> Google অ্যাকাউন্ট দিয়েই খুলবে।</span>`) : ''}
+    ${o.link ? button('প্রিসেট ডাউনলোড করুন', o.link, true) + p(`<span style="font-size:13.5px;color:${C.mute}">লিংকটি শুধু <b>${esc(o.email)}</b> Google অ্যাকাউন্ট দিয়েই খুলবে।</span>`) : ''}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr><td style="padding:16px 18px;background:${C.cream};border-left:3px solid ${C.gold};font-family:${FONT};font-size:14px;line-height:1.7;color:${C.ink}">
      <b>Lightroom-এ ইমপোর্ট করবেন যেভাবে</b><br>
      ১. ZIP ফাইলটি ডাউনলোড করে আনজিপ করুন।<br>
