@@ -2,7 +2,10 @@
  * Limelight Studio — Preset order backend (Google Apps Script)
  *
  * Website theke order ashe (bKash/Nagad/Bank) -> screenshot Drive folder e save hoy -> "Orders" sheet e row jog hoy
- * -> admin ke email jay. Sheet e Status "Approved" korle client er email e preset link chole jay.
+ * -> admin ke email jay. Sheet e Status "Approved" korle:
+ *    1) buyer er email ke shudhu tar package er Drive folder e Viewer access deya hoy (folder Restricted thakte hobe)
+ *    2) buyer er nam ar Order ID boshano personal preset ZIP email e attach hoye jay
+ *    3) email e license er shorto thake
  *
  * Setup: SETUP.md dekho. Shudhu niche CONFIG ta puron koro.
  */
@@ -16,14 +19,20 @@ const CONFIG = {
 
   STUDIO_NAME: 'Limelight Studio',
 
-  // Package -> dam ar delivery link. Website er package id er sathe mil thakte hobe.
-  // Alada alada pack er alada Drive link thakle ekhane bodle dao.
+  // Package -> dam ar Drive folder ID. Website er package id er sathe mil thakte hobe.
+  // Folder gula "Restricted" rakhte hobe (lockFolders() ekbar chalao), ar ei script je account e chole
+  // sei account er oi folder gulay Editor/Owner access thakte hobe.
   PACKAGES: {
-    pro60:  { name: '60+ Professional Tuned Presets', price: 499, link: 'https://drive.google.com/drive/folders/1LXM9XIQm_LtR1r1x2B9vgeR6e0vDaUF-' },
-    sk8:    { name: '8+ SK Signature Presets',        price: 499, link: 'https://drive.google.com/drive/folders/1lYkxV-07ncKE__ObPupYhxrZk3hROZeT' },
-    bundle: { name: 'Full Bundle (both collections)', price: 699, link: 'https://drive.google.com/drive/folders/1DwnWZnZz5vEE3VHlYR4GjgYiUdrR3FNN' }
-  }
+    pro60:  { name: '60+ Professional Tuned Presets', price: 499, folder: '1LXM9XIQm_LtR1r1x2B9vgeR6e0vDaUF-', label: 'Limelight 60+' },
+    sk8:    { name: '8+ SK Signature Presets',        price: 499, folder: '1lYkxV-07ncKE__ObPupYhxrZk3hROZeT', label: 'Limelight SK Signature' },
+    bundle: { name: 'Full Bundle (both collections)', price: 699, folder: '1DwnWZnZz5vEE3VHlYR4GjgYiUdrR3FNN', label: 'Limelight Bundle' }
+  },
+
+  // ZIP er maximum size (email attachment 25 MB er beshi hoy na). Er beshi hole shudhu Drive access deya hobe.
+  MAX_ZIP_MB: 20
 };
+
+const LICENSE_BN = 'এই প্রিসেট শুধু ক্রেতার নিজের ব্যক্তিগত ও প্রফেশনাল কাজে ব্যবহারের জন্য। প্রিসেট ফাইল বা ডাউনলোড লিংক অন্য কাউকে দেওয়া, শেয়ার করা, আপলোড করা বা বিক্রি করা নিষেধ। প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে।';
 
 const SHEET_NAME = 'Orders';
 const HEADERS = ['Time', 'Order ID', 'Name', 'Email', 'Phone', 'Package', 'Amount (Tk)',
@@ -122,15 +131,46 @@ function onStatusEdit(e) {
   const to = get('Email'), name = get('Name'), id = get('Order ID');
 
   if (status === 'Approved' && pkg) {
-    MailApp.sendEmail({
-      to, name: CONFIG.STUDIO_NAME,
-      subject: `Apnar preset ready — ${pkg.name} (${id})`,
-      htmlBody: `<p>Hi ${esc(name)},</p>
-        <p>Apnar payment confirm hoyeche. Dhonnobad! Niche theke apnar preset download korun:</p>
-        <p><a href="${pkg.link}" style="background:#8a1c2c;color:#fff;padding:12px 22px;text-decoration:none;border-radius:4px;display:inline-block">${esc(pkg.name)} download</a></p>
-        <p>Link: ${pkg.link}</p>
-        <p>Order ID: ${id}<br>— ${CONFIG.STUDIO_NAME}</p>`
-    });
+    const notes = [];
+    const folder = DriveApp.getFolderById(pkg.folder);
+    const folderUrl = folder.getUrl();
+
+    // 1) Shudhu ei buyer ke folder e access
+    let access = false;
+    try { folder.addViewer(to); access = true; notes.push('Drive access dewa hoyeche'); }
+    catch (err) { notes.push('Drive access dewa jay ni (Google account na?): ' + err.message); }
+
+    // 2) Buyer er nam boshano personal ZIP
+    let zip = null;
+    try { zip = buildPersonalZip(pkg, name, to, id); notes.push(zip ? 'Personal ZIP attach' : 'ZIP boro, attach kora hoy ni'); }
+    catch (err) { notes.push('ZIP banano jay ni: ' + err.message); }
+
+    if (!access && !zip) {
+      sh.getRange(row, COL['Note']).setValue(notes.join(' | ') + ' — kichu pathano hoy ni, nije jogajog korun');
+      return;
+    }
+
+    const linkPart = access
+      ? `<p>Backup download link (shudhu <b>${esc(to)}</b> Google account diye khulbe):<br><a href="${folderUrl}">${folderUrl}</a></p>`
+      : '';
+    const linkText = access ? `Backup link (shudhu ${to} Google account diye khulbe): ${folderUrl}\n` : '';
+    const mail = {
+      to, name: CONFIG.STUDIO_NAME, replyTo: CONFIG.ADMIN_EMAIL,
+      subject: `${CONFIG.STUDIO_NAME} — Order ${id} confirmed`,
+      body: `প্রিয় ${name},\n\nআপনার পেমেন্ট নিশ্চিত হয়েছে। ধন্যবাদ!\nপ্যাকেজ: ${pkg.name}\nঅর্ডার আইডি: ${id}\n\n` +
+        (zip ? 'আপনার প্রিসেট এই ইমেইলের সাথে ZIP ফাইল হিসেবে দেওয়া আছে।\n' : '') + linkText +
+        `\nলাইসেন্স: ${LICENSE_BN}\n\n— ${CONFIG.STUDIO_NAME}`,
+      htmlBody: `<p>প্রিয় ${esc(name)},</p>
+        <p>আপনার পেমেন্ট নিশ্চিত হয়েছে। ধন্যবাদ!</p>
+        <p>প্যাকেজ: <b>${esc(pkg.name)}</b><br>অর্ডার আইডি: <b>${id}</b></p>
+        ${zip ? '<p>আপনার প্রিসেট এই ইমেইলের সাথে <b>ZIP ফাইল</b> হিসেবে দেওয়া আছে। ডাউনলোড করে Lightroom-এ ইমপোর্ট করুন।</p>' : ''}
+        ${linkPart}
+        <p style="font-size:13px;color:#666;border-top:1px solid #ddd;padding-top:10px">লাইসেন্স: ${LICENSE_BN}</p>
+        <p>— ${CONFIG.STUDIO_NAME}</p>`
+    };
+    if (zip) mail.attachments = [zip];
+    MailApp.sendEmail(mail);
+    sh.getRange(row, COL['Note']).setValue(notes.join(' | '));
     sh.getRange(row, COL['Link sent']).setValue(new Date());
   } else if (status === 'Rejected') {
     MailApp.sendEmail({
@@ -143,6 +183,79 @@ function onStatusEdit(e) {
     sh.getRange(row, COL['Link sent']).setValue('Rejected mail ' + new Date().toLocaleString());
   }
 }
+
+/** Package folder er sob file niye buyer er nam boshano ZIP banay. Preset er Group e buyer er nam boshe. */
+function buildPersonalZip(pkg, buyer, email, orderId) {
+  const blobs = [];
+  let total = 0;
+  const walk = (folder, path) => {
+    const files = folder.getFiles();
+    while (files.hasNext()) {
+      const f = files.next();
+      const fname = f.getName();
+      let blob;
+      if (/\.xmp$/i.test(fname)) {
+        const text = f.getBlob().getDataAsString('UTF-8');
+        const group = path ? path.split('/').slice(-2, -1)[0] : pkg.label; // subfolder er nam (jemon "SK Signature")
+        const tag = `${group} — ${buyer} (${orderId})`;
+        blob = Utilities.newBlob('', 'application/octet-stream', path + fname)
+          .setDataFromString(personalizeXmp(text, tag, email, orderId), 'UTF-8');
+      } else {
+        blob = f.getBlob().setName(path + fname);
+      }
+      total += blob.getBytes().length;
+      if (total > CONFIG.MAX_ZIP_MB * 1024 * 1024) throw new Error('TOO_BIG');
+      blobs.push(blob);
+    }
+    const subs = folder.getFolders();
+    while (subs.hasNext()) { const sf = subs.next(); walk(sf, path + sf.getName() + '/'); }
+  };
+  try { walk(DriveApp.getFolderById(pkg.folder), ''); }
+  catch (err) { if (err.message === 'TOO_BIG') return null; throw err; }
+  if (!blobs.length) throw new Error('Folder e kono file nei');
+  const safe = String(buyer).replace(/[^A-Za-z0-9\u0980-\u09FF]+/g, '-').slice(0, 30);
+  return Utilities.zip(blobs, `${pkg.label.replace(/\s+/g, '-')}_${safe}_${orderId}.zip`);
+}
+
+/** XMP preset er Group name e buyer tag boshay, ar ekta license comment jog kore. */
+function personalizeXmp(xml, tag, email, orderId) {
+  const t = xmlEsc(tag);
+  let out = xml;
+  if (/<crs:Group>[\s\S]*?<\/crs:Group>/.test(out)) {
+    out = out.replace(/(<crs:Group>[\s\S]*?<rdf:li[^>]*>)[\s\S]*?(<\/rdf:li>)/, `$1${t}$2`);
+  } else if (/crs:Group="[^"]*"/.test(out)) {
+    out = out.replace(/crs:Group="[^"]*"/, `crs:Group="${t}"`);
+  } else if (/<\/crs:Name>/.test(out)) {
+    out = out.replace(/<\/crs:Name>/, `</crs:Name>\n   <crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${t}</rdf:li>\n    </rdf:Alt>\n   </crs:Group>`);
+  }
+  const note = `<!-- Licensed to ${xmlEsc(email).replace(/--/g, '-')} | Order ${orderId} | Limelight Studio. Sharing or reselling is not allowed. -->`;
+  out = out.replace(/(<x:xmpmeta[^>]*>)/, `$1\n ${note}`);
+  return out;
+}
+
+/** Ekbar chalao: preset folder gula Restricted kore (link diye ar keu khulte parbe na). */
+function lockFolders() {
+  const done = [];
+  const lock = item => { item.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.VIEW); };
+  const walk = folder => {
+    lock(folder); done.push(folder.getName());
+    const files = folder.getFiles(); while (files.hasNext()) lock(files.next());
+    const subs = folder.getFolders(); while (subs.hasNext()) walk(subs.next());
+  };
+  const seen = {};
+  Object.values(CONFIG.PACKAGES).forEach(p => { if (!seen[p.folder]) { seen[p.folder] = 1; walk(DriveApp.getFolderById(p.folder)); } });
+  console.log('Restricted kora holo: ' + done.join(', '));
+}
+
+/** Test: order chhara ekta personal ZIP baniye tomar Drive er upload folder e rakhe. Lightroom e import kore dekho. */
+function testZip() {
+  const pkg = CONFIG.PACKAGES.sk8;
+  const zip = buildPersonalZip(pkg, 'Test Buyer', CONFIG.ADMIN_EMAIL, 'LLTEST-0001');
+  const f = DriveApp.getFolderById(CONFIG.UPLOAD_FOLDER_ID).createFile(zip);
+  console.log('Test ZIP: ' + f.getUrl());
+}
+
+function xmlEsc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]); }
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

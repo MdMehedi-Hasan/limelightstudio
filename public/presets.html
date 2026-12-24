@@ -244,6 +244,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .drop.over{border-color:var(--gold)}
 .drop img{max-height:160px;width:auto}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
+.lic{display:flex!important;gap:10px;align-items:flex-start;font-size:14px!important;line-height:1.5}
+.lic input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--gold)}
 .err{grid-column:1/-1;color:#ffb4a8;margin:0;min-height:0}
 .done{grid-column:1/-1;display:none;background:var(--deep);border:1px solid var(--gold);padding:22px}
 .done.show{display:block}
@@ -270,7 +272,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
     <label class="full">প্যাকেজ<select id="pPkg"></select></label>
     <label>আপনার নাম<input id="pName" required autocomplete="name"></label>
     <label>মোবাইল নম্বর<input id="pPhone" type="tel" inputmode="tel" required autocomplete="tel"></label>
-    <label class="full">ইমেইল (এখানেই প্রিসেট লিংক যাবে)<input id="pEmail" type="email" required autocomplete="email"></label>
+    <label class="full">Gmail / Google অ্যাকাউন্টের ইমেইল (এখানেই প্রিসেট যাবে)<input id="pEmail" type="email" required autocomplete="email" placeholder="yourname@gmail.com"></label>
     <div class="full"><span style="font-size:14px;color:var(--mute)">কোথা থেকে পাঠিয়েছেন</span>
      <div class="seg" style="margin-top:6px"><label><input type="radio" name="pm" value="bKash" checked> bKash</label><label><input type="radio" name="pm" value="Nagad"> Nagad</label><label><input type="radio" name="pm" value="Bank"> ব্যাংক</label></div>
     </div>
@@ -281,6 +283,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
      <span id="dropTxt">পেমেন্টের স্ক্রিনশট বা ব্যাংক রিসিটের ছবি এখানে দিন বা ক্লিক করে বাছাই করুন</span>
     </label>
     <p class="err" id="pErr" role="alert"></p>
+    <label class="full lic"><input type="checkbox" id="pLic" required> <span>আমি রাজি যে এই প্রিসেট শুধু আমার নিজের কাজে ব্যবহার করব। ফাইল বা লিংক অন্য কাউকে দেওয়া, শেয়ার বা বিক্রি করা নিষেধ — প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে।</span></label>
     <button class="btn full" type="submit" id="pSubmit">অর্ডার জমা দিন</button>
     <div class="done" id="pDone" aria-live="polite">
      <b>অর্ডার জমা হয়েছে!</b>
@@ -353,10 +356,12 @@ $('how4').innerHTML=[
  ['প্যাকেজ বেছে নিন','নিচের তিনটি প্যাকেজ থেকে আপনার পছন্দেরটি বেছে নিন।'],
  ['পেমেন্ট করুন','bKash / Nagad-এ Send Money বা ব্যাংক ট্রান্সফার করে প্যাকেজের সমান টাকা পাঠান, TrxID রেখে দিন।'],
  ['ফর্ম জমা দিন','নাম, ইমেইল, TrxID আর পেমেন্টের স্ক্রিনশট দিয়ে অর্ডার জমা দিন।'],
- ['ইমেইলে লিংক পান','আমরা পেমেন্ট যাচাই করলেই ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।']
+ ['ইমেইলে প্রিসেট পান','পেমেন্ট যাচাই হলেই আপনার নামে তৈরি প্রিসেট ফাইল আর ডাউনলোড লিংক ইমেইলে চলে যাবে।']
 ].map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p></li>`).join('');
 $('qa').innerHTML=[
  ['পেমেন্টের পর কতক্ষণে প্রিসেট পাব?','আমরা আপনার TrxID আর স্ক্রিনশট যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে ইমেইলে ডাউনলোড লিংক পাঠিয়ে দিই।'],
+ ['কেন Gmail / Google অ্যাকাউন্টের ইমেইল লাগবে?','ডাউনলোড লিংকটি শুধু আপনার Google অ্যাকাউন্ট দিয়েই খোলে, অন্য কেউ খুলতে পারে না। প্রিসেট ফাইল ZIP হিসেবে ইমেইলেও পাবেন।'],
+ ['প্রিসেট কি অন্যকে দেওয়া বা শেয়ার করা যাবে?','না। প্রিসেট শুধু ক্রেতার নিজের ব্যবহারের জন্য। প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে, তাই শেয়ার করা কপি কার থেকে এসেছে তা বোঝা যায়।'],
  ['ইমেইল আসেনি, কী করব?','প্রথমে Spam বা Promotions ফোল্ডার দেখুন। তারপরও না পেলে আপনার অর্ডার আইডি দিয়ে আমাদের Facebook পেজে মেসেজ দিন বা 01835-951645 নম্বরে কল করুন।'],
  ['কোন অ্যাপে ব্যবহার করা যাবে?','Adobe Lightroom Mobile (Android ও iPhone) এবং Lightroom Desktop — দুটোতেই।'],
  ['সব ছবিতে কি একদম একই রকম দেখাবে?','প্রিসেট একটা শক্ত ভিত্তি দেয়, তবে প্রতিটি ছবির আলো আলাদা। তাই কখনো কখনো এক্সপোজার বা হোয়াইট ব্যালান্স সামান্য ঠিক করে নিতে হতে পারে।'],
@@ -409,10 +414,11 @@ $('presetForm').addEventListener('submit',async e=>{
  const trx=v('pTrx').toUpperCase().replace(/\s/g,'');
  if(!v('pName'))return err('আপনার নাম লিখুন।');
  if(!/^01\d{9}$/.test(ph('pPhone')))return err('সঠিক মোবাইল নম্বর দিন।');
- if(!/^\S+@\S+\.\S+$/.test(v('pEmail')))return err('সঠিক ইমেইল দিন — এখানেই লিংক যাবে।');
+ if(!/^\S+@\S+\.\S+$/.test(v('pEmail')))return err('সঠিক ইমেইল দিন — এখানেই প্রিসেট যাবে।');
  if(bank?v('pSender').length<3:!/^01\d{9}$/.test(ph('pSender')))return err(bank?'যে অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন তার নাম বা নম্বর দিন।':'যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন।');
  if(bank?!/^[A-Z0-9\-\/]{4,30}$/.test(trx):!/^[A-Z0-9]{8,12}$/.test(trx))return err(bank?'ব্যাংকের ট্রানজেকশন / রেফারেন্স নম্বর দিন।':'TrxID সঠিক নয় (৮–১২ অক্ষর/সংখ্যা)।');
  if(!shot)return err('পেমেন্টের স্ক্রিনশট দিন।');
+ if(!$('pLic').checked)return err('লাইসেন্সের শর্তে রাজি হলে টিক দিন।');
  if(SCRIPT_URL.startsWith('PASTE'))return err('অর্ডার সিস্টেম এখনো চালু হয়নি। Facebook পেজে মেসেজ দিন।');
  const btn=$('pSubmit');btn.disabled=true;btn.textContent='জমা হচ্ছে…';err('');
  try{
