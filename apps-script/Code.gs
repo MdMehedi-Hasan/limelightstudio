@@ -19,8 +19,8 @@ const CONFIG = {
   // Package -> dam ar delivery link. Website er package id er sathe mil thakte hobe.
   // Alada alada pack er alada Drive link thakle ekhane bodle dao.
   PACKAGES: {
-    pro60:  { name: '60+ Professional Tuned Presets', price: 499, link: 'https://drive.google.com/drive/folders/1DwnWZnZz5vEE3VHlYR4GjgYiUdrR3FNN' },
-    sk8:    { name: '8+ SK Signature Presets',        price: 499, link: 'https://drive.google.com/drive/folders/1DwnWZnZz5vEE3VHlYR4GjgYiUdrR3FNN' },
+    pro60:  { name: '60+ Professional Tuned Presets', price: 499, link: 'https://drive.google.com/drive/folders/1LXM9XIQm_LtR1r1x2B9vgeR6e0vDaUF-' },
+    sk8:    { name: '8+ SK Signature Presets',        price: 499, link: 'https://drive.google.com/drive/folders/1lYkxV-07ncKE__ObPupYhxrZk3hROZeT' },
     bundle: { name: 'Full Bundle (both collections)', price: 699, link: 'https://drive.google.com/drive/folders/1DwnWZnZz5vEE3VHlYR4GjgYiUdrR3FNN' }
   }
 };
