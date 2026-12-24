@@ -81,7 +81,8 @@ Setup:
 3. Function list theke **lockFolders** select kore **Run** dao. Notun permission chaile Allow dao. Eta preset folder gula ke "Anyone with the link" theke **Restricted** kore dey.
    - Drive e giye ekbar mil kore nao: folder e Share → General access → **Restricted** dekhacche ki na.
 4. **testZip** Run dao. Execution log e ekta ZIP er link ashbe (upload folder e save hoy). Download kore Lightroom e import koro, mil kore nao preset gula thik moto kaj korche ar group er nam "SK Signature — Test Buyer (LLTEST-0001)" dekhacche.
-5. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**.
+5. **testEmail** Run dao — notun design er ekta sample email `ADMIN_EMAIL` e jabe. Dekhe nao kemon lage.
+6. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**.
 
 Mone rakho:
 - Buyer Gmail chhara onno email (jemon Yahoo) dile Drive access deya jay na. Tobu ZIP email e chole jay, ar Sheet er **Note** column e karon lekha thake.

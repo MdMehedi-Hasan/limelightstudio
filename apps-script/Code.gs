@@ -18,6 +18,9 @@ const CONFIG = {
   ADMIN_EMAIL: 'limelightstudioofficial@gmail.com',
 
   STUDIO_NAME: 'Limelight Studio',
+  SITE_URL: 'https://limelightstudio.studio',
+  FACEBOOK_URL: 'https://www.facebook.com/limelightsk',
+  PHONE: '01835-951645',
 
   // Package -> dam ar Drive folder ID. Website er package id er sathe mil thakte hobe.
   // Folder gula "Restricted" rakhte hobe (lockFolders() ekbar chalao), ar ei script je account e chole
@@ -98,10 +101,12 @@ function doPost(e) {
     MailApp.sendEmail({
       to: CONFIG.ADMIN_EMAIL,
       subject: `Notun preset order ${id} — ${pkg.name} (${pkg.price} Tk)`,
-      htmlBody: `<p><b>${esc(d.name)}</b> (${esc(email)}, ${esc(d.phone)})</p>
-        <p>Package: ${esc(pkg.name)} — ${pkg.price} Tk<br>${method} sender: ${esc(d.sender)}<br>TrxID / Ref: <b>${esc(trx)}</b></p>
-        <p><a href="${file.getUrl()}">Screenshot dekhun</a> · <a href="${SpreadsheetApp.getActive().getUrl()}">Orders sheet</a></p>
-        <p>bKash/Nagad app ba bank statement e TrxID mil kore Sheet e Status "Approved" korun — client automatic link peye jabe.</p>`
+      htmlBody: emailLayout('নতুন প্রিসেট অর্ডার', `
+        ${p('Sheet e Status "Approved" korar age bKash/Nagad app ba bank statement e TrxID, amount ar sender mil kore nin.')}
+        ${infoTable([['Order ID', id], ['Name', d.name], ['Email', email], ['Phone', d.phone], ['Package', pkg.name],
+          ['Amount', pkg.price + ' Tk'], ['Method', method], ['Sender', d.sender], ['TrxID / Ref', trx]])}
+        ${button('Screenshot dekhun', file.getUrl())}
+        ${p(`<a href="${SpreadsheetApp.getActive().getUrl()}" style="color:#8a1c2c">Orders sheet khulun</a>`)}`)
     });
 
     return out({ ok: true, orderId: id });
@@ -150,23 +155,14 @@ function onStatusEdit(e) {
       return;
     }
 
-    const linkPart = access
-      ? `<p>Backup download link (shudhu <b>${esc(to)}</b> Google account diye khulbe):<br><a href="${folderUrl}">${folderUrl}</a></p>`
-      : '';
-    const linkText = access ? `Backup link (shudhu ${to} Google account diye khulbe): ${folderUrl}\n` : '';
+    const linkText = access ? `ডাউনলোড লিংক (শুধু ${to} Google অ্যাকাউন্ট দিয়ে খুলবে): ${folderUrl}\n` : '';
     const mail = {
       to, name: CONFIG.STUDIO_NAME, replyTo: CONFIG.ADMIN_EMAIL,
       subject: `${CONFIG.STUDIO_NAME} — Order ${id} confirmed`,
       body: `প্রিয় ${name},\n\nআপনার পেমেন্ট নিশ্চিত হয়েছে। ধন্যবাদ!\nপ্যাকেজ: ${pkg.name}\nঅর্ডার আইডি: ${id}\n\n` +
         (zip ? 'আপনার প্রিসেট এই ইমেইলের সাথে ZIP ফাইল হিসেবে দেওয়া আছে।\n' : '') + linkText +
         `\nলাইসেন্স: ${LICENSE_BN}\n\n— ${CONFIG.STUDIO_NAME}`,
-      htmlBody: `<p>প্রিয় ${esc(name)},</p>
-        <p>আপনার পেমেন্ট নিশ্চিত হয়েছে। ধন্যবাদ!</p>
-        <p>প্যাকেজ: <b>${esc(pkg.name)}</b><br>অর্ডার আইডি: <b>${id}</b></p>
-        ${zip ? '<p>আপনার প্রিসেট এই ইমেইলের সাথে <b>ZIP ফাইল</b> হিসেবে দেওয়া আছে। ডাউনলোড করে Lightroom-এ ইমপোর্ট করুন।</p>' : ''}
-        ${linkPart}
-        <p style="font-size:13px;color:#666;border-top:1px solid #ddd;padding-top:10px">লাইসেন্স: ${LICENSE_BN}</p>
-        <p>— ${CONFIG.STUDIO_NAME}</p>`
+      htmlBody: approvedEmailHtml({ name, id, pkg, zip: !!zip, link: access ? folderUrl : '', email: to })
     };
     if (zip) mail.attachments = [zip];
     MailApp.sendEmail(mail);
@@ -176,12 +172,83 @@ function onStatusEdit(e) {
     MailApp.sendEmail({
       to, name: CONFIG.STUDIO_NAME,
       subject: `Order ${id} — payment verify kora jay ni`,
-      htmlBody: `<p>Hi ${esc(name)},</p><p>Dukkhito, apnar payment (TrxID ${esc(get('TrxID'))}) amra verify korte pari ni.
-        ${get('Note') ? 'Karon: ' + esc(get('Note')) : ''}</p>
-        <p>Kono vul hole Facebook page e ba ${CONFIG.ADMIN_EMAIL} e jogajog korun.</p><p>— ${CONFIG.STUDIO_NAME}</p>`
+      body: `প্রিয় ${name},\n\nদুঃখিত, আপনার পেমেন্ট (TrxID ${get('TrxID')}) আমরা যাচাই করতে পারিনি।${get('Note') ? '\nকারণ: ' + get('Note') : ''}\n\nকোনো ভুল হলে Facebook পেজে বা ${CONFIG.PHONE} নম্বরে যোগাযোগ করুন।\n\n— ${CONFIG.STUDIO_NAME}`,
+      htmlBody: emailLayout('পেমেন্ট যাচাই করা যায়নি', `
+        ${p(`প্রিয় ${esc(name)},`)}
+        ${p(`দুঃখিত, আপনার অর্ডারের পেমেন্ট আমরা যাচাই করতে পারিনি।`)}
+        ${infoTable([['অর্ডার আইডি', id], ['প্যাকেজ', get('Package')], ['TrxID / Ref', get('TrxID')]].concat(get('Note') ? [['কারণ', get('Note')]] : []))}
+        ${p('কোনো ভুল হয়ে থাকলে আমাদের সাথে যোগাযোগ করুন — আমরা দ্রুত ঠিক করে দেব।')}
+        ${button('Facebook-এ মেসেজ দিন', CONFIG.FACEBOOK_URL)}`)
     });
     sh.getRange(row, COL['Link sent']).setValue('Rejected mail ' + new Date().toLocaleString());
   }
+}
+
+/* ===================== Email templates ===================== */
+const C = { maroon: '#2a0810', wine: '#8a1c2c', gold: '#c9a24a', cream: '#fbf7f1', ink: '#2b1a1d', mute: '#7a6a6c', line: '#eadfd3' };
+const FONT = "'Hind Siliguri','Noto Sans Bengali',Arial,sans-serif";
+
+function emailLayout(title, inner) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:${C.cream}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cream}"><tr><td align="center" style="padding:28px 12px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${C.line};border-radius:10px;overflow:hidden">
+  <tr><td align="center" style="background:${C.maroon};padding:26px 20px 22px">
+   <img src="${CONFIG.SITE_URL}/images/logo.png" width="72" alt="${CONFIG.STUDIO_NAME}" style="display:block;height:auto;border:0">
+  </td></tr>
+  <tr><td style="height:3px;background:${C.gold};line-height:3px;font-size:0">&nbsp;</td></tr>
+  <tr><td style="padding:30px 30px 8px;font-family:${FONT};color:${C.ink}">
+   <h1 style="margin:0 0 16px;font-family:Georgia,${FONT};font-size:24px;line-height:1.3;color:${C.wine};font-weight:600">${title}</h1>
+   ${inner}
+  </td></tr>
+  <tr><td style="padding:18px 30px 26px;font-family:${FONT};font-size:12.5px;line-height:1.6;color:${C.mute};border-top:1px solid ${C.line}">
+   <b style="color:${C.ink}">${CONFIG.STUDIO_NAME}</b> · Baridhara DOHS, Dhaka<br>
+   <a href="${CONFIG.SITE_URL}" style="color:${C.wine};text-decoration:none">${CONFIG.SITE_URL.replace('https://', '')}</a> ·
+   <a href="${CONFIG.FACEBOOK_URL}" style="color:${C.wine};text-decoration:none">Facebook</a> · ${CONFIG.PHONE}
+  </td></tr>
+ </table>
+</td></tr></table></body></html>`;
+}
+
+function p(html) { return `<p style="margin:0 0 14px;font-size:15.5px;line-height:1.7">${html}</p>`; }
+
+function button(label, url) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 18px"><tr><td style="background:${C.wine};border-radius:6px">
+    <a href="${url}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${label}</a>
+  </td></tr></table>`;
+}
+
+function infoTable(rows) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;border:1px solid ${C.line};border-radius:8px;border-collapse:separate;background:${C.cream}">
+    ${rows.map(([k, v], i) => `<tr><td style="padding:10px 14px;font-size:13.5px;color:${C.mute};width:38%;${i ? `border-top:1px solid ${C.line};` : ''}">${esc(k)}</td>
+      <td style="padding:10px 14px;font-size:14.5px;color:${C.ink};font-weight:600;${i ? `border-top:1px solid ${C.line};` : ''}">${esc(v)}</td></tr>`).join('')}
+  </table>`;
+}
+
+function approvedEmailHtml(o) {
+  return emailLayout('আপনার প্রিসেট তৈরি! 🎉', `
+    ${p(`প্রিয় ${esc(o.name)},`)}
+    ${p('আপনার পেমেন্ট নিশ্চিত হয়েছে। Limelight Studio-র প্রিসেট বেছে নেওয়ার জন্য ধন্যবাদ!')}
+    ${infoTable([['অর্ডার আইডি', o.id], ['প্যাকেজ', o.pkg.name], ['মূল্য', '৳' + o.pkg.price]])}
+    ${o.zip ? p('📎 আপনার নামে তৈরি প্রিসেট এই ইমেইলের সাথে <b>ZIP ফাইল</b> হিসেবে দেওয়া আছে।') : ''}
+    ${o.link ? button('প্রিসেট ডাউনলোড করুন', o.link) + p(`<span style="font-size:13.5px;color:${C.mute}">লিংকটি শুধু <b>${esc(o.email)}</b> Google অ্যাকাউন্ট দিয়েই খুলবে।</span>`) : ''}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr><td style="padding:16px 18px;background:${C.cream};border-left:3px solid ${C.gold};font-family:${FONT};font-size:14px;line-height:1.7;color:${C.ink}">
+     <b>Lightroom-এ ইমপোর্ট করবেন যেভাবে</b><br>
+     ১. ZIP ফাইলটি ডাউনলোড করে আনজিপ করুন।<br>
+     ২. Lightroom-এ Presets প্যানেলে গিয়ে <b>Import Presets</b> বেছে নিন।<br>
+     ৩. ফাইলগুলো সিলেক্ট করুন — প্রিসেট আপনার নামে একটি গ্রুপে দেখাবে।
+    </td></tr></table>
+    <p style="margin:0 0 16px;font-size:12.5px;line-height:1.6;color:${C.mute}">লাইসেন্স: ${LICENSE_BN}</p>`);
+}
+
+/** Test: ekta sample "approved" email ADMIN_EMAIL e pathay, template kemon dekhay dekhar jonno. */
+function testEmail() {
+  const pkg = CONFIG.PACKAGES.bundle;
+  MailApp.sendEmail({
+    to: CONFIG.ADMIN_EMAIL, name: CONFIG.STUDIO_NAME,
+    subject: `[TEST] ${CONFIG.STUDIO_NAME} — Order LLTEST-0001 confirmed`,
+    htmlBody: approvedEmailHtml({ name: 'Test Buyer', id: 'LLTEST-0001', pkg, zip: true, link: CONFIG.SITE_URL, email: CONFIG.ADMIN_EMAIL })
+  });
 }
 
 /** Package folder er sob file niye buyer er nam boshano ZIP banay. Preset er Group e buyer er nam boshe. */
