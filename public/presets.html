@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M9GHXBDG');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lightroom Presets · Limelight Studio</title>
@@ -47,6 +50,9 @@ section{padding:clamp(64px,9vw,120px) 0}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M9GHXBDG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
 <style>
 nav{position:sticky;top:0;z-index:20;background:rgba(36,7,15,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -399,7 +405,7 @@ const setPm=()=>{const b=pmv()==='Bank';$('lSender').textContent=b?'যে অ�
 document.querySelectorAll('input[name=pm]').forEach(r=>r.addEventListener('change',setPm));
 const setDue=()=>{const k=presets.find(p=>p.id===$('pPkg').value);$('due').textContent='৳'+bn(k.p);};
 setDue();$('pPkg').addEventListener('change',setDue);
-$('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;$('pPkg').value=b.dataset.buy;setDue();$('order').classList.add('show');$('order').scrollIntoView({behavior:'smooth',block:'start'});});
+$('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k0=presets.find(k=>k.id===b.dataset.buy);(window.dataLayer=window.dataLayer||[]).push({event:'select_package',package_id:k0.id,package_name:k0.n,value:k0.p,currency:'BDT'});$('pPkg').value=b.dataset.buy;setDue();$('order').classList.add('show');$('order').scrollIntoView({behavior:'smooth',block:'start'});});
 $('nums').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='কপি হয়েছে';}catch(_){b.textContent=b.dataset.copy;}setTimeout(()=>b.textContent='কপি',1800);});
 
 let shot=null;
@@ -446,6 +452,7 @@ $('presetForm').addEventListener('submit',async e=>{
   $('okList').innerHTML='';
   rows.forEach(([k,val,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=val;if(c)dd.className=c;d.append(t,dd);$('okList').append(d);});
   $('okCopy').dataset.id=j.orderId;$('okCopy').textContent='আইডি কপি করুন';
+  (window.dataLayer=window.dataLayer||[]).push({event:'preset_order',order_id:j.orderId,package_id:pk.id,package_name:pk.n,value:pk.p,currency:'BDT',payment_method:pmv()});
   $('okBox').showModal();
   // form reset — abar order kora jabe
   $('presetForm').reset();shot=null;$('dropTxt').textContent='পেমেন্টের স্ক্রিনশট বা ব্যাংক রিসিটের ছবি এখানে দিন বা ক্লিক করে বাছাই করুন';
