@@ -68,6 +68,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const d = JSON.parse(e.postData.contents);
+    if (d.type === 'booking') return handleBooking(d);
     const pkg = CONFIG.PACKAGES[d.package];
     const email = String(d.email || '').trim();
     const trx = String(d.trxId || '').trim().toUpperCase().replace(/\s/g, '');
@@ -182,6 +183,34 @@ function onStatusEdit(e) {
     });
     sh.getRange(row, COL['Link sent']).setValue('Rejected mail ' + new Date().toLocaleString());
   }
+}
+
+/** Website er "Book a date" form theke booking ashe ekhane — shudhu ADMIN_EMAIL e mail jay, kothao save hoy na. */
+function handleBooking(d) {
+  if (d.website) return out({ ok: true, bookingId: 'BK-0' }); // spam bot (honeypot)
+  const name = String(d.name || '').trim(), phone = String(d.phone || '').trim(), email = String(d.email || '').trim();
+  if (name.length < 2) return out({ ok: false, error: 'Please enter your name.' });
+  if (!/^\+?[0-9 \-]{10,16}$/.test(phone)) return out({ ok: false, error: 'Please enter a valid phone number.' });
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return out({ ok: false, error: 'Please enter a valid email.' });
+
+  const id = 'BK' + Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date : '';
+
+  const rows = [['Booking ID', id], ['Name', name], ['Phone', phone], ['Email', email || '—'],
+    ['Event date', date || 'Not fixed yet'], ['Package', d.pkg || '—'], ['Details', d.msg || '—']];
+  const digits = phone.replace(/\D/g, '').replace(/^0/, '880');
+  MailApp.sendEmail({
+    to: CONFIG.ADMIN_EMAIL, name: CONFIG.STUDIO_NAME, replyTo: email || CONFIG.ADMIN_EMAIL,
+    subject: `New booking enquiry ${id} — ${name}${date ? ' (' + date + ')' : ''}`,
+    body: rows.map(r => r[0] + ': ' + r[1]).join('\n'),
+    htmlBody: emailLayout('নতুন বুকিং এনকোয়ারি', `
+      ${p('Website er Book a date form theke notun booking esheche. Druto jogajog korun.')}
+      ${infoTable(rows)}
+      ${button('WhatsApp e message din', 'https://wa.me/' + digits, true)}
+      ${p(`<a href="tel:${esc(phone)}" style="color:${C.wine}">Call: ${esc(phone)}</a>`)}`)
+  });
+
+  return out({ ok: true, bookingId: id });
 }
 
 /* ===================== Email templates ===================== */
