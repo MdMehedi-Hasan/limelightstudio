@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>@yield('title', 'Admin') · Limelight Studio</title>
+<link rel="icon" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a050b;--panel:#24070f;--panel2:#2f0a15;--line:rgba(212,174,92,.22);--gold:#d4ae5c;--gold2:#f0d69a;--ink:#f6ecdf;--mute:#bfa99a;--ok:#5fbf7a;--warn:#e7b549;--bad:#e2715f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Jost,"Hind Siliguri",system-ui,sans-serif}
+a{color:var(--gold2)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:0 20px;height:62px;background:rgba(26,5,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:600;letter-spacing:.04em}
+.top .brand img{height:34px}
+.top nav{display:flex;gap:4px;margin-left:12px;overflow-x:auto}
+.top nav a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap}
+.top nav a.on,.top nav a:hover{color:var(--ink);background:var(--panel2)}
+.top form{margin-left:auto}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:26px;margin:0 0 18px;font-weight:600}
+h2{font-size:18px;margin:0 0 12px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat b{display:block;font-size:28px;color:var(--gold2);font-weight:600}
+.stat span{color:var(--mute);font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border:1px solid var(--gold);background:var(--gold);color:#2a0810;font:600 14.5px Jost,sans-serif;border-radius:6px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:wait}
+input,select,textarea{width:100%;font:15px Jost,"Hind Siliguri",sans-serif;color:var(--ink);background:#14040a;border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:42px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0}
+label{display:grid;gap:6px;font-size:13.5px;color:var(--mute)}
+.form{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form .full{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink)}.check input{width:18px;min-height:18px;accent-color:var(--gold)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:rgba(255,255,255,.02)}
+.scroll{overflow-x:auto}
+.badge{display:inline-block;padding:3px 10px;border-radius:30px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.b-pending{background:rgba(231,181,73,.16);color:var(--warn)}
+.b-approved{background:rgba(95,191,122,.16);color:var(--ok)}
+.b-rejected{background:rgba(226,113,95,.16);color:var(--bad)}
+.muted{color:var(--mute)}.small{font-size:13px}
+.flash{padding:12px 16px;border-radius:8px;margin-bottom:16px;border:1px solid}
+.flash.ok{background:rgba(95,191,122,.1);border-color:rgba(95,191,122,.4)}
+.flash.error{background:rgba(226,113,95,.1);border-color:rgba(226,113,95,.4)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs a{padding:7px 14px;border:1px solid var(--line);border-radius:30px;color:var(--mute);text-decoration:none;font-size:14px}
+.tabs a.on{background:var(--gold);border-color:var(--gold);color:#2a0810}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{flex:1;min-width:200px}.toolbar select{width:auto}
+dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;margin:0}
+dl.kv dt,dl.kv dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+dl.kv dt{color:var(--mute);font-size:13.5px}dl.kv dd{font-weight:500;overflow-wrap:anywhere}
+.pager{display:flex;gap:8px;justify-content:center;margin-top:18px}
+@media(max-width:760px){.top .brand span{display:inline;font-size:14px}.form{grid-template-columns:1fr}dl.kv{grid-template-columns:1fr}dl.kv dt{border:0;padding-bottom:0}
+ .stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}.stack td{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;grid-row:1/span 3;padding-top:2px}.stack td>*{grid-column:2}
+ .top{height:auto;flex-wrap:wrap;padding:10px 12px}.top nav{order:3;width:100%;margin:0}.top form{margin-left:auto}}
+</style>
+</head>
+<body>
+@auth
+<header class="top">
+ <a class="brand" href="{{ route('admin.dashboard') }}"><img src="/images/logo-mark.png" alt=""><span>LIMELIGHT ADMIN</span></a>
+ <nav>
+  <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'on' : '' }}">Dashboard</a>
+  <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'on' : '' }}">Orders</a>
+  <a href="{{ route('admin.packages.index') }}" class="{{ request()->routeIs('admin.packages.*') ? 'on' : '' }}">Packages</a>
+  <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'on' : '' }}">Settings</a>
+ </nav>
+ <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="btn ghost sm">Logout</button></form>
+</header>
+@endauth
+<main>
+ @if(session('ok'))<div class="flash ok">{{ session('ok') }}</div>@endif
+ @if(session('error'))<div class="flash error">{{ session('error') }}</div>@endif
+ @if($errors->any())<div class="flash error">{{ $errors->first() }}</div>@endif
+ @yield('content')
+</main>
+<script>
+// Disable submit buttons once clicked so an approve/reject can't be sent twice.
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.confirm&&!confirm(f.dataset.confirm)){e.preventDefault();return;}f.querySelectorAll('button[type=submit],button:not([type])').forEach(b=>{b.disabled=true;});});
+</script>
+</body>
+</html>
