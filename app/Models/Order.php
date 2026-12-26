@@ -56,6 +56,12 @@ class Order extends Model
         return URL::signedRoute('download', ['order' => $this->code]);
     }
 
+    /** Orders imported from the Google Sheet keep their screenshot in Google Drive. */
+    public function screenshotIsExternal(): bool
+    {
+        return str_starts_with((string) $this->screenshot_path, 'http');
+    }
+
     public function canDownload(): bool
     {
         return $this->status === 'approved'

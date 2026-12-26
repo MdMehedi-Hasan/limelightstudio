@@ -44,6 +44,7 @@
      <dt>Email sent</dt><dd>{{ $order->delivered_at ? $order->delivered_at->timezone('Asia/Dhaka')->format('d M Y, h:i A') : 'Not sent — use Resend' }}</dd>
      <dt>Link expires</dt><dd>{{ $order->download_expires_at?->timezone('Asia/Dhaka')->format('d M Y') }} @if(!$order->canDownload())<span class="badge b-rejected">Expired</span>@endif</dd>
      <dt>Download</dt><dd>{{ $order->download_count }} / {{ \App\Models\Order::MAX_DOWNLOADS }} downloads</dd>
+     @if($order->note)<dt>Note</dt><dd>{{ $order->note }}</dd>@endif
     </dl>
     <form method="post" action="{{ route('admin.orders.resend', $order) }}" data-confirm="Email the customer again? The download link will be renewed.">
      @csrf<button class="btn ghost" type="submit">↻ Resend email with a new link</button>
@@ -61,8 +62,13 @@
  </div>
  <div class="card">
   <h2>Payment screenshot</h2>
+  @if($order->screenshotIsExternal())
+   <p class="muted small">This order came from the old Google Sheet, so its screenshot is in Google Drive.</p>
+   <a class="btn ghost" href="{{ $order->screenshot_path }}" target="_blank" rel="noopener">Open screenshot in Google Drive</a>
+  @else
   <a href="{{ route('admin.orders.screenshot', $order) }}" target="_blank" rel="noopener"><img src="{{ route('admin.orders.screenshot', $order) }}" alt="Payment screenshot" style="width:100%;border-radius:6px;border:1px solid var(--line)"></a>
   <p class="muted small">Click to open full size.</p>
+  @endif
  </div>
 </div>
 @endsection

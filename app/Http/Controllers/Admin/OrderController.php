@@ -42,6 +42,9 @@ class OrderController extends Controller
 
     public function screenshot(Order $order)
     {
+        if ($order->screenshotIsExternal()) {
+            return redirect()->away($order->screenshot_path);
+        }
         abort_unless(Storage::disk('local')->exists($order->screenshot_path), 404);
 
         return Storage::disk('local')->response($order->screenshot_path, null, ['Cache-Control' => 'private, max-age=3600']);
