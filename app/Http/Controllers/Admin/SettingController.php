@@ -27,6 +27,6 @@ class SettingController extends Controller
         ]);
         Setting::put($data);
 
-        return back()->with('ok', 'Settings save hoyeche.');
+        return back()->with('ok', 'Settings saved.');
     }
 }

@@ -28,19 +28,19 @@ class OrderDelivery
         ])->save();
 
         $zip = null;
-        $note = 'Download link pathano hoyeche';
+        $note = 'Download link sent';
         try {
             $zip = $this->zips->build($order);
             if (filesize($zip) > PresetZip::MAX_ATTACH_BYTES) {
                 @unlink($zip);
                 $zip = null;
-                $note .= ' (ZIP boro, tai shudhu link)';
+                $note .= ' (ZIP too large to attach, link only)';
             } else {
-                $note = 'Personal ZIP attach + download link pathano hoyeche';
+                $note = 'Personal ZIP attached and download link sent';
             }
         } catch (Throwable $e) {
             Log::warning('ZIP build failed for '.$order->code.': '.$e->getMessage());
-            $note = 'ZIP banano jay ni ('.$e->getMessage().'), shudhu download link pathano hoyeche';
+            $note = 'Could not build the ZIP ('.$e->getMessage().'), sent the download link only';
         }
 
         try {

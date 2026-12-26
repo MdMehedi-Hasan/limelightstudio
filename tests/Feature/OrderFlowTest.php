@@ -95,7 +95,7 @@ class OrderFlowTest extends TestCase
 
         $this->admin();
         $this->post('/admin/login', ['email' => 'admin@example.com', 'password' => 'password'])->assertRedirect('/admin/orders');
-        $this->get('/admin')->assertOk()->assertSee('Dashboard');
+        $this->get('/admin')->assertOk()->assertSee('Overview')->assertSee('Sales by package');
     }
 
     public function test_approve_sends_personal_zip_and_link(): void

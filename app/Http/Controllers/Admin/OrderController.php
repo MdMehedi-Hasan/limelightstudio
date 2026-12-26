@@ -30,6 +30,8 @@ class OrderController extends Controller
             'status' => $status,
             'packages' => Package::orderBy('sort')->get(),
             'counts' => Order::selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status'),
+            'pendingValue' => (int) Order::where('status', 'pending')->sum('amount'),
+            'approvedValue' => (int) Order::where('status', 'approved')->sum('amount'),
         ]);
     }
 
@@ -48,7 +50,7 @@ class OrderController extends Controller
     public function approve(Order $order, OrderDelivery $delivery)
     {
         if ($order->status === 'approved') {
-            return back()->with('error', 'Ei order age thekei approved. Abar pathate "Resend" din.');
+            return back()->with('error', 'This order is already approved. Use "Resend" to send it again.');
         }
 
         try {
@@ -56,7 +58,7 @@ class OrderController extends Controller
         } catch (Throwable $e) {
             Log::error('Approve failed for '.$order->code.': '.$e->getMessage());
 
-            return back()->with('error', 'Approve hoyeche kintu email pathano jay ni: '.$e->getMessage());
+            return back()->with('error', 'Approved, but the email could not be sent: '.$e->getMessage());
         }
 
         return back()->with('ok', "Approved. {$note}.");
@@ -69,10 +71,10 @@ class OrderController extends Controller
         try {
             $note = $delivery->approve($order);
         } catch (Throwable $e) {
-            return back()->with('error', 'Email pathano jay ni: '.$e->getMessage());
+            return back()->with('error', 'The email could not be sent: '.$e->getMessage());
         }
 
-        return back()->with('ok', "Abar pathano hoyeche. {$note}. Download link notun kore chalu holo.");
+        return back()->with('ok', "Sent again. {$note}. The download link has been renewed.");
     }
 
     public function reject(Request $request, Order $order, OrderDelivery $delivery)
@@ -82,9 +84,9 @@ class OrderController extends Controller
         try {
             $delivery->reject($order, $data['note'] ?? null);
         } catch (Throwable $e) {
-            return back()->with('error', 'Rejected hoyeche kintu email pathano jay ni: '.$e->getMessage());
+            return back()->with('error', 'Rejected, but the email could not be sent: '.$e->getMessage());
         }
 
-        return back()->with('ok', 'Rejected. Buyer ke email pathano hoyeche.');
+        return back()->with('ok', 'Rejected. The buyer has been emailed.');
     }
 }

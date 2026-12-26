@@ -37,7 +37,7 @@ class PackageController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $package->update($data);
 
-        return back()->with('ok', 'Package save hoyeche. Website e sathe sathe dekhabe.');
+        return back()->with('ok', 'Package saved. The website shows the change right away.');
     }
 
     /** Replace this package's preset files with the contents of an uploaded ZIP. */
@@ -47,7 +47,7 @@ class PackageController extends Controller
 
         $zip = new ZipArchive;
         if ($zip->open($request->file('zip')->getRealPath()) !== true) {
-            return back()->with('error', 'ZIP khola jay ni.');
+            return back()->with('error', 'Could not open the ZIP file.');
         }
 
         $entries = [];
@@ -61,7 +61,7 @@ class PackageController extends Controller
         if (! $entries) {
             $zip->close();
 
-            return back()->with('error', 'ZIP e kono file nei.');
+            return back()->with('error', 'The ZIP file is empty.');
         }
 
         // A single wrapper folder that only holds other folders (e.g. "Lightroom lut pack/Other/...") is dropped,
@@ -86,6 +86,6 @@ class PackageController extends Controller
         }
         $zip->close();
 
-        return back()->with('ok', count($entries).' ta file upload hoyeche.');
+        return back()->with('ok', count($entries).' files uploaded.');
     }
 }

@@ -22,13 +22,13 @@ class AuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Onekbar bhul hoyeche. '.RateLimiter::availableIn($key).' second por abar chesta korun.']);
+                ->withErrors(['email' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.']);
         }
 
         if (! Auth::attempt($data, $request->boolean('remember'))) {
             RateLimiter::hit($key, 300);
 
-            return back()->withInput($request->only('email'))->withErrors(['email' => 'Email ba password bhul.']);
+            return back()->withInput($request->only('email'))->withErrors(['email' => 'Wrong email or password.']);
         }
 
         RateLimiter::clear($key);
