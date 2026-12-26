@@ -70,6 +70,10 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .b-pending{background:rgba(231,181,73,.16);color:var(--warn)}
 .b-approved{background:rgba(95,191,122,.16);color:var(--ok)}
 .b-rejected{background:rgba(226,113,95,.16);color:var(--bad)}
+.e-new{background:rgba(231,181,73,.16);color:var(--warn)}.e-contacted{background:rgba(120,170,230,.16);color:#9cc3f0}.e-booked{background:rgba(95,191,122,.16);color:var(--ok)}.e-closed{background:rgba(255,255,255,.07);color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{display:block;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;padding:8px 16px;border:1px solid var(--line);border-radius:30px;color:var(--mute);font-size:14px}
+.seg input:checked+span{background:var(--gold);border-color:var(--gold);color:#2a0810;font-weight:600}.seg input:focus-visible+span{outline:2px solid var(--gold2);outline-offset:2px}
 .muted{color:var(--mute)}.small{font-size:13px}
 .flash{padding:12px 16px;border-radius:8px;margin-bottom:16px;border:1px solid}
 .flash.ok{background:rgba(95,191,122,.1);border-color:rgba(95,191,122,.4)}
@@ -117,12 +121,14 @@ dl.kv dt{color:var(--mute);font-size:13.5px}dl.kv dd{font-weight:500;overflow-wr
 <body>
 @auth
 @php($pendingCount = \App\Models\Order::where('status', 'pending')->count())
+@php($newEnquiries = \App\Models\Enquiry::where('status', 'new')->count())
 <aside class="side" id="side">
  <a class="brand" href="{{ route('admin.dashboard') }}"><img src="/images/logo-mark.png" alt=""><span>LIMELIGHT<small>Admin panel</small></span></a>
  <nav>
   <div class="sec">Main</div>
   <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
   <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Orders @if($pendingCount)<span class="count" title="Pending orders">{{ $pendingCount }}</span>@endif</a>
+  <a href="{{ route('admin.enquiries.index') }}" class="{{ request()->routeIs('admin.enquiries.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg>Enquiries @if($newEnquiries)<span class="count" title="New enquiries">{{ $newEnquiries }}</span>@endif</a>
   <div class="sec">Store</div>
   <a href="{{ route('admin.packages.index') }}" class="{{ request()->routeIs('admin.packages.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>Packages</a>
   <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>

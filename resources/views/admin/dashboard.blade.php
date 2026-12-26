@@ -95,4 +95,9 @@
   @endforelse
  </div>
 </div>
+
+<div class="card" style="margin-top:16px">
+ <div class="card-h"><h2>Event enquiries @if($newEnquiries)<span class="badge e-new" style="margin-left:6px;vertical-align:middle">{{ $newEnquiries }} new</span>@endif</h2><a class="small" href="{{ route('admin.enquiries.index') }}">View all →</a></div>
+ @include('admin.enquiries._table', ['enquiries' => $enquiries, 'compact' => true])
+</div>
 @endsection

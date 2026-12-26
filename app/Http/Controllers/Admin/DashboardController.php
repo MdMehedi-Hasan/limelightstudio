@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Enquiry;
 use App\Models\Order;
 use App\Models\Package;
 use Illuminate\Support\Carbon;
@@ -80,6 +81,8 @@ class DashboardController extends Controller
             'oldestPending' => Order::where('status', 'pending')->oldest()->value('created_at'),
             'pendingList' => Order::where('status', 'pending')->oldest()->limit(5)->get(),
             'recent' => Order::latest()->limit(6)->get(),
+            'newEnquiries' => Enquiry::where('status', 'new')->count(),
+            'enquiries' => Enquiry::latest()->limit(5)->get(),
         ]);
     }
 

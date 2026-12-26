@@ -33,6 +33,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('orders/{order}/reject', [Admin\OrderController::class, 'reject'])->name('orders.reject');
         Route::post('orders/{order}/resend', [Admin\OrderController::class, 'resend'])->name('orders.resend');
 
+        Route::get('enquiries', [Admin\EnquiryController::class, 'index'])->name('enquiries.index');
+        Route::get('enquiries/{enquiry}', [Admin\EnquiryController::class, 'show'])->name('enquiries.show');
+        Route::put('enquiries/{enquiry}', [Admin\EnquiryController::class, 'update'])->name('enquiries.update');
+
         Route::get('packages', [Admin\PackageController::class, 'index'])->name('packages.index');
         Route::get('packages/{package:slug}', [Admin\PackageController::class, 'edit'])->name('packages.edit');
         Route::put('packages/{package:slug}', [Admin\PackageController::class, 'update'])->name('packages.update');

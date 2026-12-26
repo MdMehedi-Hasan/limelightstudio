@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Mail\BookingEnquiry;
+use App\Models\Enquiry;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Throwable;
 
-/** Book a date form: details only go to the studio email (nothing is stored). */
+/** Book a date form: saved as an enquiry in the admin panel and emailed to the studio. */
 class BookingController extends Controller
 {
     public function store(Request $request)
@@ -35,24 +35,25 @@ class BookingController extends Controller
             return response()->json(['ok' => false, 'error' => 'Please enter a valid email.'], 422);
         }
 
-        $b = [
-            'id' => 'BK'.now('Asia/Dhaka')->format('ymd').'-'.Str::upper(Str::random(4)),
+        $enquiry = Enquiry::create([
+            'code' => Enquiry::newCode(),
             'name' => mb_substr($name, 0, 120),
             'phone' => $phone,
-            'email' => $email,
-            'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : '',
-            'pkg' => mb_substr((string) $request->input('pkg'), 0, 120),
-            'msg' => mb_substr((string) $request->input('msg'), 0, 2000),
-        ];
+            'email' => $email !== '' ? mb_substr($email, 0, 190) : null,
+            'event_date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : null,
+            'package' => mb_substr((string) $request->input('pkg'), 0, 120) ?: null,
+            'message' => mb_substr((string) $request->input('msg'), 0, 2000) ?: null,
+            'ip' => $request->ip(),
+            'user_agent' => mb_substr((string) $request->userAgent(), 0, 255),
+        ]);
 
+        // The enquiry is already saved, so a mail hiccup must not lose the customer: log it and still say OK.
         try {
-            Mail::to(Setting::get('admin_email'))->send(new BookingEnquiry($b));
+            Mail::to(Setting::get('admin_email'))->send(new BookingEnquiry($enquiry->toMailArray()));
         } catch (Throwable $e) {
-            Log::error('Booking email failed: '.$e->getMessage());
-
-            return response()->json(['ok' => false, 'error' => 'Could not send right now.'], 500);
+            Log::error('Booking email failed for '.$enquiry->code.': '.$e->getMessage());
         }
 
-        return response()->json(['ok' => true, 'bookingId' => $b['id']]);
+        return response()->json(['ok' => true, 'bookingId' => $enquiry->code]);
     }
 }

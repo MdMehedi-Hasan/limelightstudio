@@ -142,12 +142,28 @@ class OrderFlowTest extends TestCase
         $this->get($order->downloadUrl())->assertStatus(410);
     }
 
-    public function test_booking_only_sends_email(): void
+    public function test_booking_is_saved_and_emailed_and_managed_in_admin(): void
     {
-        $this->postJson('/booking', ['name' => 'Karim Uddin', 'phone' => '+8801712345678', 'date' => '2027-01-15', 'pkg' => 'Core 2', 'msg' => 'Holud'])
+        Mail::fake();
+        $res = $this->postJson('/booking', ['name' => 'Karim Uddin', 'phone' => '+8801712345678', 'date' => '2027-01-15', 'pkg' => 'Core 2', 'msg' => 'Holud'])
             ->assertOk()->assertJson(['ok' => true]);
         Mail::assertSent(BookingEnquiry::class, fn ($m) => $m->b['phone'] === '01712345678');
         $this->postJson('/booking', ['name' => 'K', 'phone' => '1'])->assertStatus(422);
+
+        $code = $res->json('bookingId');
+        $e = \App\Models\Enquiry::where('code', $code)->firstOrFail();
+        $this->assertSame('01712345678', $e->phone);
+        $this->assertSame('2027-01-15', $e->event_date->format('Y-m-d'));
+        $this->assertSame('new', $e->status);
+
+        $this->get('/admin/enquiries')->assertRedirect('/admin/login');
+        $this->actingAs($this->admin())->get('/admin/enquiries')->assertOk()->assertSee($code);
+        $this->get('/admin')->assertSee('Event enquiries')->assertSee($code);
+        $this->get("/admin/enquiries/{$code}")->assertOk()->assertSee('Karim Uddin')->assertSee('Holud');
+        $this->put("/admin/enquiries/{$code}", ['status' => 'booked', 'admin_note' => 'Advance paid'])->assertSessionHas('ok');
+        $this->assertSame('booked', $e->fresh()->status);
+        $this->assertNotNull($e->fresh()->contacted_at);
+        $this->put("/admin/enquiries/{$code}", ['status' => 'nope'])->assertSessionHasErrors('status');
     }
 
     public function test_package_and_settings_edits_show_on_site(): void

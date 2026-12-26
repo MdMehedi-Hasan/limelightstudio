@@ -33,6 +33,7 @@ class BookingEnquiry extends Mailable
                     ['Event date', $b['date'] ?: 'Not fixed yet'], ['Package', $b['pkg'] ?: '—'], ['Details', $b['msg'] ?: '—'],
                 ],
                 'wa' => '880'.substr($b['phone'], 1),
+                'admin' => route('admin.enquiries.show', $b['id']),
             ],
         );
     }
