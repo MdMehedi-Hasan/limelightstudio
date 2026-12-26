@@ -85,6 +85,20 @@ dl.kv dt{color:var(--mute);font-size:13.5px}dl.kv dd{font-weight:500;overflow-wr
 .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:8px}
 .list{display:grid;gap:14px}.list .row{display:grid;gap:6px}.list .row .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .empty{color:var(--mute);padding:6px 0}
+/* Confirm modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,1,4,.72);backdrop-filter:blur(3px)}
+.modal.open{display:flex;animation:mfade .15s ease}
+.modal .box{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:mpop .18s ease}
+.modal .ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px;background:rgba(212,174,92,.14);color:var(--gold2)}
+.modal .ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modal.ok .ico{background:rgba(95,191,122,.15);color:var(--ok)}.modal.bad .ico{background:rgba(226,113,95,.15);color:var(--bad)}
+.modal h3{margin:0 0 8px;font-size:19px;font-weight:600}
+.modal p{margin:0 0 22px;color:var(--mute);font-size:14.5px;overflow-wrap:anywhere}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.modal.bad .go{background:var(--bad);border-color:var(--bad);color:#2a0810}
+.modal.ok .go{background:var(--ok);border-color:var(--ok);color:#06210f}
+@keyframes mfade{from{opacity:0}}@keyframes mpop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(max-width:560px){.modal .acts .btn{flex:1}}
 @media(max-width:1000px){.two{grid-template-columns:1fr}.stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.stat{padding:14px}.stat b{font-size:22px}.stat em{font-size:12px}}
 @media(max-width:860px){
@@ -136,9 +150,28 @@ dl.kv dt{color:var(--mute);font-size:13.5px}dl.kv dd{font-weight:500;overflow-wr
   @yield('content')
  </main>
 </div>
+<div class="modal" id="cm" role="dialog" aria-modal="true" aria-labelledby="cm-t" aria-describedby="cm-m">
+ <div class="box">
+  <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+  <h3 id="cm-t">Are you sure?</h3>
+  <p id="cm-m"></p>
+  <div class="acts"><button type="button" class="btn ghost" data-cm="no">Cancel</button><button type="button" class="btn go" data-cm="yes">Confirm</button></div>
+ </div>
+</div>
 <script>
-// Ask before risky actions, and disable submit buttons once clicked so an approve/reject can't be sent twice.
-document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.confirm&&!confirm(f.dataset.confirm)){e.preventDefault();return;}f.querySelectorAll('button[type=submit],button:not([type])').forEach(b=>{b.disabled=true;});});
+// Risky forms (data-confirm) ask in a modal first. Submit buttons are disabled once sent so an approve/reject can't go twice.
+(()=>{const m=document.getElementById('cm'),t=document.getElementById('cm-t'),msg=document.getElementById('cm-m'),yes=m.querySelector('[data-cm=yes]'),no=m.querySelector('[data-cm=no]');let pending=null,last=null;
+const close=()=>{m.classList.remove('open','ok','bad');pending=null;last&&last.focus();};
+const lock=f=>f.querySelectorAll('button[type=submit],button:not([type])').forEach(b=>{b.disabled=true;});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.confirm&&f.dataset.confirmed!=='1'){e.preventDefault();pending=f;last=document.activeElement;
+ t.textContent=f.dataset.confirmTitle||'Are you sure?';msg.textContent=f.dataset.confirm;yes.textContent=f.dataset.confirmOk||'Confirm';
+ if(f.dataset.confirmTone)m.classList.add(f.dataset.confirmTone);m.classList.add('open');setTimeout(()=>no.focus(),30);return;}
+ lock(f);});
+yes.addEventListener('click',()=>{const f=pending;if(!f)return;f.dataset.confirmed='1';yes.disabled=true;yes.textContent='Working…';
+ if(f.reportValidity&&!f.reportValidity()){f.dataset.confirmed='';yes.disabled=false;close();return;}lock(f);f.submit();});
+no.addEventListener('click',close);m.addEventListener('click',e=>{if(e.target===m)close();});
+document.addEventListener('keydown',e=>{if(!m.classList.contains('open'))return;if(e.key==='Escape')close();
+ if(e.key==='Tab'){const a=[no,yes];const i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+2)%2].focus();}});})();
 </script>
 </body>
 </html>

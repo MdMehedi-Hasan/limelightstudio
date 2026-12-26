@@ -22,7 +22,7 @@
  <div class="card grid">
   <h2 style="margin:0">Preset files ({{ count($files) }})</h2>
   <p class="muted small" style="margin:0">Upload all presets of this package as one <b>ZIP</b>. A new ZIP replaces the current files. Folders (e.g. "SK Signature") become Lightroom preset groups, with the buyer's name added.</p>
-  <form method="post" action="{{ route('admin.packages.files', $package) }}" enctype="multipart/form-data" class="grid" data-confirm="The current preset files will be replaced by this ZIP. Continue?">
+  <form method="post" action="{{ route('admin.packages.files', $package) }}" enctype="multipart/form-data" class="grid" data-confirm="All current preset files of this package will be replaced by the files in this ZIP. Orders approved after this get the new files." data-confirm-title="Replace preset files?" data-confirm-ok="Upload & replace" data-confirm-tone="bad">
    @csrf
    <input type="file" name="zip" accept=".zip,application/zip" required>
    <button class="btn" type="submit">Upload ZIP</button>

@@ -30,10 +30,10 @@
    <h2>Action</h2>
    @if($order->status === 'pending')
     <p class="muted small">Approve only after the TrxID, amount and sender number match your bKash / Nagad app or bank statement.</p>
-    <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="{{ $order->code }} — approve this order? The presets will be emailed to the customer." style="margin-bottom:16px">
+    <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="The personal preset ZIP and download link will be emailed to {{ $order->email }}. Make sure the TrxID {{ $order->trx_id }} and ৳{{ number_format($order->amount) }} match your statement." data-confirm-title="Approve {{ $order->code }}?" data-confirm-ok="Approve & send presets" data-confirm-tone="ok" style="margin-bottom:16px">
      @csrf<button class="btn ok" type="submit" style="width:100%">✓ Approve and send presets</button>
     </form>
-    <form method="post" action="{{ route('admin.orders.reject', $order) }}" class="grid" data-confirm="{{ $order->code }} — reject this order? The customer will be emailed.">
+    <form method="post" action="{{ route('admin.orders.reject', $order) }}" class="grid" data-confirm="{{ $order->name }} will get an email saying the payment could not be verified, with the reason you wrote." data-confirm-title="Reject {{ $order->code }}?" data-confirm-ok="Reject order" data-confirm-tone="bad">
      @csrf
      <label>Reason for rejecting (shown in the customer's email, optional)<textarea name="note" placeholder="e.g. TrxID not found / amount too low">{{ old('note') }}</textarea></label>
      <button class="btn bad" type="submit">✕ Reject</button>
@@ -46,7 +46,7 @@
      <dt>Download</dt><dd>{{ $order->download_count }} / {{ \App\Models\Order::MAX_DOWNLOADS }} downloads</dd>
      @if($order->note)<dt>Note</dt><dd>{{ $order->note }}</dd>@endif
     </dl>
-    <form method="post" action="{{ route('admin.orders.resend', $order) }}" data-confirm="Email the customer again? The download link will be renewed.">
+    <form method="post" action="{{ route('admin.orders.resend', $order) }}" data-confirm="A fresh download link (and the ZIP, if small enough) will be emailed to {{ $order->email }}. The download count resets." data-confirm-title="Resend presets?" data-confirm-ok="Resend email">
      @csrf<button class="btn ghost" type="submit">↻ Resend email with a new link</button>
     </form>
    @else
@@ -54,7 +54,7 @@
      <dt>Rejected</dt><dd>{{ $order->rejected_at?->timezone('Asia/Dhaka')->format('d M Y, h:i A') }}</dd>
      <dt>Reason</dt><dd>{{ $order->note ?: '—' }}</dd>
     </dl>
-    <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="Rejected by mistake? Approving now will email the presets.">
+    <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="This order was rejected. Approving it now emails the presets to {{ $order->email }}." data-confirm-title="Approve {{ $order->code }} anyway?" data-confirm-ok="Approve & send presets" data-confirm-tone="ok">
      @csrf<button class="btn ok" type="submit">✓ Approve anyway</button>
     </form>
    @endif
