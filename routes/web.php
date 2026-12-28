@@ -14,6 +14,7 @@ Route::get('/presets', [SiteController::class, 'presets'])->name('presets');
 Route::get('/presets.html', [SiteController::class, 'presets']);
 
 Route::post('/order', [OrderController::class, 'store'])->middleware('throttle:orders')->name('order.store');
+Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->middleware('throttle:orders')->name('order.pay');
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:orders')->name('booking.store');
 Route::get('/download/{order}', DownloadController::class)->middleware(['signed', 'throttle:20,1'])->name('download');
 

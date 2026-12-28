@@ -24,7 +24,7 @@
  <a class="card stat {{ $pending ? 'alert' : '' }}" href="{{ route('admin.orders.index', ['status' => 'pending']) }}"><span>Pending approval</span><b>{{ $pending }}</b><em>{{ $pending ? 'Needs your action' : 'All caught up' }}</em></a>
  <div class="card stat"><span>Revenue this month</span><b>৳{{ number_format($month) }}</b><em>@if($monthDiff !== null){{ $monthDiff >= 0 ? '▲' : '▼' }} {{ abs($monthDiff) }}% vs last month (৳{{ number_format($lastMonth) }})@else Approved orders only @endif</em></div>
  <div class="card stat"><span>Total revenue</span><b>৳{{ number_format($revenue) }}</b><em>{{ $approved }} approved · avg ৳{{ number_format($avg) }}</em></div>
- <div class="card stat"><span>New orders</span><b>{{ $today }}</b><em>Today · {{ $week }} in the last 7 days</em></div>
+ <div class="card stat"><span>New orders</span><b>{{ $today }}</b><em>Today · {{ $week }} in the last 7 days @if($unpaid)· <a href="{{ route('admin.orders.index', ['status' => 'unpaid']) }}">{{ $unpaid }} not paid yet</a>@endif</em></div>
  <div class="card stat"><span>Approval rate</span><b>{{ $approvalRate === null ? '—' : $approvalRate.'%' }}</b><em>{{ $approved }} approved · {{ $rejected }} rejected</em></div>
  <div class="card stat"><span>Downloads</span><b>{{ $downloads }}</b><em>{{ $notDownloaded }} approved {{ \Illuminate\Support\Str::plural('buyer', $notDownloaded) }} not downloaded yet</em></div>
 </div>

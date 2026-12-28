@@ -70,6 +70,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .b-pending{background:rgba(231,181,73,.16);color:var(--warn)}
 .b-approved{background:rgba(95,191,122,.16);color:var(--ok)}
 .b-rejected{background:rgba(226,113,95,.16);color:var(--bad)}
+.b-unpaid{background:rgba(255,255,255,.07);color:var(--mute)}
 .e-new{background:rgba(231,181,73,.16);color:var(--warn)}.e-contacted{background:rgba(120,170,230,.16);color:#9cc3f0}.e-booked{background:rgba(95,191,122,.16);color:var(--ok)}.e-closed{background:rgba(255,255,255,.07);color:var(--mute)}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{display:block;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:block;padding:8px 16px;border:1px solid var(--line);border-radius:30px;color:var(--mute);font-size:14px}

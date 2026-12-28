@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 
 class Order extends Model
 {
-    public const STATUSES = ['pending', 'approved', 'rejected'];
+    /** unpaid = order placed, payment details not sent yet; pending = paid, waiting for approval. */
+    public const STATUSES = ['unpaid', 'pending', 'approved', 'rejected'];
 
     public const METHODS = ['bKash', 'Nagad', 'Bank'];
 
@@ -17,12 +18,15 @@ class Order extends Model
 
     protected $fillable = [
         'code', 'package_id', 'package_name', 'amount', 'name', 'email', 'phone',
-        'method', 'sender', 'trx_id', 'screenshot_path', 'status', 'note',
+        'method', 'sender', 'trx_id', 'screenshot_path', 'status', 'pay_token', 'paid_at', 'note',
         'approved_at', 'rejected_at', 'delivered_at', 'download_expires_at',
         'download_count', 'ip', 'user_agent',
     ];
 
+    protected $hidden = ['pay_token'];
+
     protected $casts = [
+        'paid_at' => 'datetime',
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime',
         'delivered_at' => 'datetime',
@@ -30,6 +34,11 @@ class Order extends Model
         'amount' => 'integer',
         'download_count' => 'integer',
     ];
+
+    public static function label(string $status): string
+    {
+        return ['unpaid' => 'Not paid yet', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'][$status] ?? ucfirst($status);
+    }
 
     public function getRouteKeyName(): string
     {

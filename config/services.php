@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    // GTM / Meta Pixel on the public pages. Off on staging so test orders never reach ad reports.
+    'tracking' => (bool) env('TRACKING_ENABLED', true),
+
 ];

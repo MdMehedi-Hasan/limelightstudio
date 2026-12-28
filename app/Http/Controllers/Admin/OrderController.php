@@ -32,6 +32,7 @@ class OrderController extends Controller
             'counts' => Order::selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status'),
             'pendingValue' => (int) Order::where('status', 'pending')->sum('amount'),
             'approvedValue' => (int) Order::where('status', 'approved')->sum('amount'),
+            'unpaidValue' => (int) Order::where('status', 'unpaid')->sum('amount'),
         ]);
     }
 
@@ -45,7 +46,7 @@ class OrderController extends Controller
         if ($order->screenshotIsExternal()) {
             return redirect()->away($order->screenshot_path);
         }
-        abort_unless(Storage::disk('local')->exists($order->screenshot_path), 404);
+        abort_unless($order->screenshot_path && Storage::disk('local')->exists($order->screenshot_path), 404);
 
         return Storage::disk('local')->response($order->screenshot_path, null, ['Cache-Control' => 'private, max-age=3600']);
     }

@@ -5,14 +5,15 @@
  <div><h1>Orders</h1><p>Check the TrxID against your bKash / Nagad / bank statement, then approve to send the presets.</p></div>
 </div>
 <div class="grid stats" style="margin-bottom:16px">
- <div class="card stat"><span>Showing</span><b>{{ $orders->total() }}</b><em>{{ $status ? ucfirst($status) : 'All' }} orders{{ request('q') || request('package') ? ' (filtered)' : '' }}</em></div>
+ <div class="card stat"><span>Showing</span><b>{{ $orders->total() }}</b><em>{{ $status ? \App\Models\Order::label($status) : 'All' }} orders{{ request('q') || request('package') ? ' (filtered)' : '' }}</em></div>
  <div class="card stat {{ ($counts['pending'] ?? 0) ? 'alert' : '' }}"><span>Pending</span><b>{{ $counts['pending'] ?? 0 }}</b><em>৳{{ number_format($pendingValue) }} waiting</em></div>
  <div class="card stat"><span>Approved</span><b>{{ $counts['approved'] ?? 0 }}</b><em>৳{{ number_format($approvedValue) }} revenue</em></div>
+ <a class="card stat" href="{{ route('admin.orders.index', ['status' => 'unpaid']) }}" style="text-decoration:none;color:inherit"><span>Not paid yet</span><b>{{ $counts['unpaid'] ?? 0 }}</b><em>৳{{ number_format($unpaidValue) }} — follow up on WhatsApp</em></a>
  <div class="card stat"><span>Rejected</span><b>{{ $counts['rejected'] ?? 0 }}</b><em>Payment could not be verified</em></div>
 </div>
 <div class="tabs">
  <a href="{{ route('admin.orders.index', request()->except('status', 'page')) }}" class="{{ !$status ? 'on' : '' }}">All ({{ $counts->sum() }})</a>
- @foreach(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $k => $v)
+ @foreach(['pending' => 'Pending', 'unpaid' => 'Not paid yet', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $k => $v)
   <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => $k])) }}" class="{{ $status === $k ? 'on' : '' }}">{{ $v }} ({{ $counts[$k] ?? 0 }})</a>
  @endforeach
 </div>

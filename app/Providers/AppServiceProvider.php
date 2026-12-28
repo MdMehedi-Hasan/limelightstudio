@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Order / booking forms: a few submits per minute per visitor is plenty.
-        RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
+        RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
 
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

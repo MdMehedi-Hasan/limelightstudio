@@ -8,11 +8,11 @@
  @foreach($orders as $o)
   <tr>
    <td data-l="Order"><div><a href="{{ route('admin.orders.show', $o) }}"><b>{{ $o->code }}</b></a></div><div class="muted small">{{ $o->created_at->timezone('Asia/Dhaka')->format('d M, h:i A') }}</div></td>
-   <td data-l="Customer"><div>{{ $o->name }}</div><div class="muted small">{{ $compact ? $o->method : $o->phone }}</div></td>
+   <td data-l="Customer"><div>{{ $o->name }}</div><div class="muted small">{{ $compact ? ($o->method ?? 'Not paid yet') : $o->phone }}</div></td>
    <td data-l="Package"><div>{{ $o->package_name }}</div><div class="muted small">৳{{ number_format($o->amount) }}</div></td>
-   @unless($compact)<td data-l="Payment"><div>{{ $o->method }}</div><div class="muted small">{{ $o->trx_id }}</div></td>@endunless
-   <td data-l="Status"><div><span class="badge b-{{ $o->status }}">{{ ucfirst($o->status) }}</span>@if($o->status === 'approved' && !$compact)<div class="muted small" style="margin-top:4px">{{ $o->download_count }}/{{ \App\Models\Order::MAX_DOWNLOADS }} downloads</div>@endif</div></td>
-   @unless($compact)<td data-l=""><div><a class="btn ghost sm" href="{{ route('admin.orders.show', $o) }}">{{ $o->status === 'pending' ? 'Review' : 'Open' }}</a></div></td>@endunless
+   @unless($compact)<td data-l="Payment"><div>{{ $o->method ?? '—' }}</div><div class="muted small">{{ $o->trx_id ?? 'No payment yet' }}</div></td>@endunless
+   <td data-l="Status"><div><span class="badge b-{{ $o->status }}">{{ \App\Models\Order::label($o->status) }}</span>@if($o->status === 'approved' && !$compact)<div class="muted small" style="margin-top:4px">{{ $o->download_count }}/{{ \App\Models\Order::MAX_DOWNLOADS }} downloads</div>@endif</div></td>
+   @unless($compact)<td data-l=""><div><a class="btn ghost sm" href="{{ route('admin.orders.show', $o) }}">{{ $o->status === 'pending' ? 'Review' : ($o->status === 'unpaid' ? 'Follow up' : 'Open') }}</a></div></td>@endunless
   </tr>
  @endforeach
  </tbody>

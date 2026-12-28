@@ -3,7 +3,7 @@
 @section('content')
 <p style="margin:0 0 10px"><a href="{{ route('admin.orders.index') }}">← Back to orders</a></p>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px">
- <h1 style="margin:0">{{ $order->code }}</h1><span class="badge b-{{ $order->status }}">{{ ucfirst($order->status) }}</span>
+ <h1 style="margin:0">{{ $order->code }}</h1><span class="badge b-{{ $order->status }}">{{ \App\Models\Order::label($order->status) }}</span>
 </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
  <div class="grid">
@@ -12,10 +12,11 @@
    <dl class="kv">
     <dt>Package</dt><dd>{{ $order->package_name }}</dd>
     <dt>Amount</dt><dd>৳{{ number_format($order->amount) }}</dd>
-    <dt>Method</dt><dd>{{ $order->method }}</dd>
-    <dt>Sender</dt><dd>{{ $order->sender }}</dd>
-    <dt>TrxID / Ref</dt><dd style="font-size:17px;color:var(--gold2)">{{ $order->trx_id }}</dd>
-    <dt>Order time</dt><dd>{{ $order->created_at->timezone('Asia/Dhaka')->format('d M Y, h:i A') }}</dd>
+    <dt>Method</dt><dd>{{ $order->method ?? '—' }}</dd>
+    <dt>Sender</dt><dd>{{ $order->sender ?? '—' }}</dd>
+    <dt>TrxID / Ref</dt><dd style="font-size:17px;color:var(--gold2)">{{ $order->trx_id ?? 'Not sent yet' }}</dd>
+    <dt>Ordered</dt><dd>{{ $order->created_at->timezone('Asia/Dhaka')->format('d M Y, h:i A') }}</dd>
+    @if($order->paid_at)<dt>Payment sent</dt><dd>{{ $order->paid_at->timezone('Asia/Dhaka')->format('d M Y, h:i A') }}</dd>@endif
    </dl>
   </div>
   <div class="card">
@@ -28,7 +29,16 @@
   </div>
   <div class="card">
    <h2>Action</h2>
-   @if($order->status === 'pending')
+   @if($order->status === 'unpaid')
+    <p class="muted small" style="margin-top:0">The customer placed this order but has not sent the payment details yet. A WhatsApp message often helps them finish.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+     <a class="btn" href="https://wa.me/880{{ substr($order->phone, 1) }}?text={{ rawurlencode('আসসালামু আলাইকুম '.$order->name.', Limelight Studio থেকে বলছি। আপনার প্রিসেট অর্ডার '.$order->code.' ('.$order->package_name.', ৳'.$order->amount.') এখনো পেমেন্টের অপেক্ষায় আছে। bKash/Nagad-এ Send Money করে Reference-এ '.$order->code.' লিখুন, তারপর TrxID পাঠিয়ে দিন। কোনো সমস্যা হলে জানাবেন।') }}" target="_blank" rel="noopener">WhatsApp reminder</a>
+     <a class="btn ghost" href="tel:{{ $order->phone }}">Call</a>
+    </div>
+    <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="Only do this if you have received ৳{{ number_format($order->amount) }} from {{ $order->name }} another way (e.g. on WhatsApp). The presets will be emailed to {{ $order->email }}." data-confirm-title="Approve {{ $order->code }} without payment details?" data-confirm-ok="Approve & send presets" data-confirm-tone="ok">
+     @csrf<button class="btn ok" type="submit">✓ Payment received elsewhere — approve</button>
+    </form>
+   @elseif($order->status === 'pending')
     <p class="muted small">Approve only after the TrxID, amount and sender number match your bKash / Nagad app or bank statement.</p>
     <form method="post" action="{{ route('admin.orders.approve', $order) }}" data-confirm="The personal preset ZIP and download link will be emailed to {{ $order->email }}. Make sure the TrxID {{ $order->trx_id }} and ৳{{ number_format($order->amount) }} match your statement." data-confirm-title="Approve {{ $order->code }}?" data-confirm-ok="Approve & send presets" data-confirm-tone="ok" style="margin-bottom:16px">
      @csrf<button class="btn ok" type="submit" style="width:100%">✓ Approve and send presets</button>
@@ -62,7 +72,9 @@
  </div>
  <div class="card">
   <h2>Payment screenshot</h2>
-  @if($order->screenshotIsExternal())
+  @if(!$order->screenshot_path)
+   <p class="muted small">No screenshot. It is optional now — check the TrxID {{ $order->trx_id ? '('.$order->trx_id.')' : '' }} in your bKash / Nagad / bank app.</p>
+  @elseif($order->screenshotIsExternal())
    <p class="muted small">This order came from the old Google Sheet, so its screenshot is in Google Drive.</p>
    <a class="btn ghost" href="{{ $order->screenshot_path }}" target="_blank" rel="noopener">Open screenshot in Google Drive</a>
   @else

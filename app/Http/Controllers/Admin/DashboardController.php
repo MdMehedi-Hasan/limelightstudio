@@ -34,7 +34,7 @@ class DashboardController extends Controller
         for ($d = $from->copy(); $d <= $now; $d->addDay()) {
             $days[$d->format('Y-m-d')] = ['date' => $d->copy(), 'orders' => 0, 'revenue' => 0];
         }
-        Order::where('created_at', '>=', $from->copy()->utc())->get(['created_at', 'status', 'amount'])
+        Order::where('status', '!=', 'unpaid')->where('created_at', '>=', $from->copy()->utc())->get(['created_at', 'status', 'amount'])
             ->each(function ($o) use (&$days) {
                 $k = $o->created_at->timezone(self::TZ)->format('Y-m-d');
                 if (isset($days[$k])) {
@@ -46,7 +46,7 @@ class DashboardController extends Controller
             });
 
         $packages = Package::orderBy('sort')->get()->map(function (Package $p) {
-            $q = Order::where('package_id', $p->id);
+            $q = Order::where('package_id', $p->id)->where('status', '!=', 'unpaid');
 
             return [
                 'name' => $p->name_en,
@@ -59,18 +59,19 @@ class DashboardController extends Controller
             ];
         });
 
-        $methods = Order::selectRaw('method, count(*) as c')->groupBy('method')->pluck('c', 'method');
+        $methods = Order::whereNotNull('method')->selectRaw('method, count(*) as c')->groupBy('method')->pluck('c', 'method');
 
         return view('admin.dashboard', [
             'pending' => (int) ($counts['pending'] ?? 0),
             'approved' => $approvedCount,
             'rejected' => $rejectedCount,
-            'total' => (int) $counts->sum(),
+            'total' => (int) $counts->except('unpaid')->sum(),
+            'unpaid' => (int) ($counts['unpaid'] ?? 0),
             'revenue' => $revenue,
             'avg' => $approvedCount ? (int) round($revenue / $approvedCount) : 0,
             'approvalRate' => $decided ? (int) round($approvedCount * 100 / $decided) : null,
-            'today' => Order::where('created_at', '>=', $now->copy()->startOfDay()->utc())->count(),
-            'week' => Order::where('created_at', '>=', $now->copy()->subDays(6)->startOfDay()->utc())->count(),
+            'today' => Order::where('status', '!=', 'unpaid')->where('created_at', '>=', $now->copy()->startOfDay()->utc())->count(),
+            'week' => Order::where('status', '!=', 'unpaid')->where('created_at', '>=', $now->copy()->subDays(6)->startOfDay()->utc())->count(),
             'month' => $month,
             'lastMonth' => $lastMonth,
             'days' => array_values($days),
