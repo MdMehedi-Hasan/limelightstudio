@@ -274,6 +274,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:#e2715f}
 #payForm .seg input{width:auto;min-height:0;accent-color:var(--gold)}
 #payForm .seg label:has(input:checked){border-color:var(--gold);background:rgba(212,174,92,.14)}
 .later{color:var(--mute);font-size:14px;margin:0}
+.fast{color:var(--gold2);font-size:15px;margin:-4px 0 12px}
 .linkbtn{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .heroprice{font:500 19px "Hind Siliguri",sans-serif;color:var(--ink);margin:-12px 0 26px}.heroprice b{color:var(--gold2);font:600 24px Jost,sans-serif}
 .card .deliv{color:var(--mute);font-size:14px;margin:0 0 14px}
@@ -340,6 +341,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:#e2715f}
     <div class="pay">
      <div class="oid"><div><small>আপনার Order ID</small><b id="oId"></b></div><button type="button" id="oIdCopy">কপি</button></div>
      <div class="due"><span>পাঠাতে হবে</span><b id="due"></b></div>
+     <p class="fast">পেমেন্ট যাচাই হওয়ার সাথে সাথেই প্রিসেট আপনার ইমেইলে চলে যাবে।</p>
      <ol class="paysteps">
       <li>নিচের যেকোনো নম্বরে <b>Send Money</b> করুন, অথবা ব্যাংকে ট্রান্সফার করুন।</li>
       <li><b>Reference</b>-এর ঘরে লিখুন: <b class="refid" id="refId"></b></li>
@@ -369,7 +371,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:#e2715f}
    <dialog class="okbox" id="okBox" aria-labelledby="okT">
     <div class="okic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h3 id="okT">পেমেন্ট জমা হয়েছে!</h3>
-    <p class="oksub">ধন্যবাদ! আমরা পেমেন্ট যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে আপনার ইমেইলে প্রিসেট পাঠিয়ে দেব।</p>
+    <p class="oksub">ধন্যবাদ! পেমেন্ট যাচাই হওয়ার সাথে সাথেই প্রিসেট ফাইল আর ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।</p>
     <dl id="okList"></dl>
     <p class="oknote">অর্ডার আইডিটি সংরক্ষণ করে রাখুন। ইমেইল না পেলে Spam ফোল্ডার দেখুন, তারপর এই আইডি দিয়ে <a href="https://www.facebook.com/limelightsk">Facebook পেজে</a> মেসেজ দিন।</p>
     <div class="okbtns"><button type="button" class="btn ghost" id="okCopy">আইডি কপি করুন</button><button type="button" class="btn" id="okClose">ঠিক আছে</button></div>
@@ -443,7 +445,7 @@ $('how4').innerHTML=[
  ['ইমেইলে প্রিসেট পান','পেমেন্ট যাচাই হলেই আপনার নামে তৈরি প্রিসেট ফাইল আর ডাউনলোড লিংক ইমেইলে চলে যাবে।']
 ].map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p></li>`).join('');
 $('qa').innerHTML=[
- ['পেমেন্টের পর কতক্ষণে প্রিসেট পাব?','আমরা আপনার TrxID যাচাই করে সাধারণত কয়েক ঘণ্টার মধ্যে ইমেইলে প্রিসেট ফাইল আর ডাউনলোড লিংক পাঠিয়ে দিই।'],
+ ['পেমেন্টের পর কতক্ষণে প্রিসেট পাব?','আমরা আপনার TrxID যাচাই করি, আর যাচাই হওয়ার সাথে সাথেই প্রিসেট ফাইল (ZIP) আর ডাউনলোড লিংক আপনার ইমেইলে চলে যায়।'],
  ['কোন ইমেইল দিতে হবে?','যেকোনো ইমেইল চলবে: Gmail, Yahoo, Outlook বা অন্য যেকোনো। প্রিসেট ফাইল (ZIP) আর একটি ব্যক্তিগত ডাউনলোড লিংক সেখানে যাবে। লিংকটি ৭ দিন কাজ করে।'],
  ['প্রিসেট কি অন্যকে দেওয়া বা শেয়ার করা যাবে?','না। প্রিসেট শুধু ক্রেতার নিজের ব্যবহারের জন্য। প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে, তাই শেয়ার করা কপি কার থেকে এসেছে তা বোঝা যায়।'],
  ['ইমেইল আসেনি, কী করব?','প্রথমে Spam বা Promotions ফোল্ডার দেখুন। তারপরও না পেলে আপনার অর্ডার আইডি দিয়ে আমাদের Facebook পেজে মেসেজ দিন বা 01835-951645 নম্বরে কল করুন।'],
@@ -459,7 +461,7 @@ const CSRF=document.querySelector('meta[name=csrf-token]').content;
 const PAY=@json($payments, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const presets=@json($packages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$('pr').innerHTML=[...presets].sort((a,b)=>(b.star?1:0)-(a.star?1:0)).map(k=>`<div class="card${k.star?' star':''}">${k.star?'<span class="tag">সেরা মূল্য</span>':''}<h3>${k.n}</h3><p class="sub">${k.sub}</p><div class="price">৳${k.p}${k.old?`<span class="old">৳${k.old}</span>`:''}</div><p class="deliv">ডেলিভারি: ইমেইলে ZIP ফাইল + ডাউনলোড লিংক</p><ul>${k.f.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="btn${k.star?'':' ghost'}" data-buy="${k.id}">এই প্যাকেজ নিন</button></div>`).join('');
+$('pr').innerHTML=[...presets].sort((a,b)=>(b.star?1:0)-(a.star?1:0)).map(k=>`<div class="card${k.star?' star':''}">${k.star?'<span class="tag">সেরা মূল্য</span>':''}<h3>${k.n}</h3><p class="sub">${k.sub}</p><div class="price">৳${k.p}${k.old?`<span class="old">৳${k.old}</span>`:''}</div><p class="deliv">ডেলিভারি: পেমেন্ট যাচাইয়ের সাথে সাথে ইমেইলে ZIP ফাইল + ডাউনলোড লিংক</p><ul>${k.f.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="btn${k.star?'':' ghost'}" data-buy="${k.id}">এই প্যাকেজ নিন</button></div>`).join('');
 // ===== GA4 ecommerce tracking (GTM dataLayer) =====
 const DL=()=>(window.dataLayer=window.dataLayer||[]);
 const gaItem=k=>({item_id:k.id,item_name:k.en,item_category:'Preset',price:Number(k.p),quantity:1});
