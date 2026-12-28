@@ -196,7 +196,7 @@ body{font-family:"Hind Siliguri",Jost,system-ui,sans-serif}
 .card.star{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .card .tag{position:absolute;top:-13px;left:28px;background:var(--gold);color:#2a0810;font:500 12.5px Jost,sans-serif;padding:4px 12px;border-radius:30px}
 .card h3{font-size:30px}
-.price{font:600 40px/1 "Cormorant Garamond",serif;color:var(--gold2);margin:16px 0 6px}
+.price{font:600 38px/1 Jost,sans-serif;letter-spacing:-.01em;color:var(--gold2);margin:16px 0 6px}
 .price small{font:400 15px Jost,sans-serif;color:var(--mute)}
 .team{color:var(--mute);font-size:15px;margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .card ul{list-style:none;margin:0 0 26px;padding:0;flex:1}
@@ -233,7 +233,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .pr .card h3{font-size:23px}
 .pr .sub{color:var(--mute);margin:6px 0 0;font-size:15.5px}
 .pr .card li{font-size:15.5px}
-.pr .old{color:var(--mute);text-decoration:line-through;font-size:18px;margin-left:8px;font-family:"Hind Siliguri",sans-serif}
+.pr .old{color:var(--mute);text-decoration:line-through;font:400 18px Jost,sans-serif;margin-left:10px;letter-spacing:0}
 .pr .card button{width:100%}
 .order{display:grid;align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;margin-top:34px}
 .order.show{display:grid}
@@ -247,7 +247,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .seg label{white-space:nowrap}
 .num button{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:2px;cursor:pointer;font:500 14px "Hind Siliguri",sans-serif}
 .due{display:flex;justify-content:space-between;align-items:center;background:rgba(212,174,92,.14);border:1px solid var(--line);padding:14px 18px;margin:8px 0 14px}
-.due b{font:600 32px "Cormorant Garamond",serif;color:var(--gold2)}
+.due b{font:600 30px Jost,sans-serif;color:var(--gold2)}
 .warn{font-size:14px!important}
 
 .order{display:block!important}
