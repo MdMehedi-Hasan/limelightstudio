@@ -87,50 +87,51 @@ class OrderFlowTest extends TestCase
         $this->assertSame(2, Order::count());
     }
 
-    public function test_two_step_checkout_order_first_then_payment(): void
+    public function test_one_step_order_is_saved_only_when_everything_is_valid(): void
     {
-        Mail::fake();
-        $step1 = $this->postJson('/order', ['package' => 'bundle', 'name' => 'Rahim Ahmed', 'phone' => '+880 1712-345678', 'email' => 'Rahim@Yahoo.com'])
-            ->assertOk()->assertJson(['ok' => true, 'amount' => 699]);
-        $code = $step1->json('orderId');
-        $token = $step1->json('token');
-        $order = Order::where('code', $code)->firstOrFail();
-        $this->assertSame('unpaid', $order->status);
-        $this->assertSame('01712345678', $order->phone);
-        $this->assertSame('rahim@yahoo.com', $order->email);          // any email is fine, not only Gmail
-        $this->assertNull($order->trx_id);
-        Mail::assertNothingSent();                                    // studio is emailed only once payment is sent
+        $good = ['mime' => null, 'file' => null, 'trxId' => 'abc12345xy'] + $this->orderPayload();
+
+        // a page from the old step-by-step checkout (no payment fields) is asked to refresh
+        $this->postJson('/order', ['package' => 'sk8', 'name' => 'Rahim Ahmed', 'phone' => '01712345678', 'email' => 'r@example.com'])
+            ->assertStatus(422)->assertJsonStructure(['errors' => ['form']]);
 
         // every bad field comes back at once, keyed by field
-        $bad = $this->postJson('/order', ['package' => 'bundle', 'name' => 'R', 'phone' => '123', 'email' => 'x'])->assertStatus(422);
-        $this->assertEqualsCanonicalizing(['name', 'phone', 'email'], array_keys($bad->json('errors')));
-
-        // wrong token cannot pay someone else's order
-        $this->postJson("/order/{$code}/pay", ['token' => 'nope', 'method' => 'bKash', 'sender' => '01712345678', 'trxId' => 'ABC12345XY'])->assertStatus(422);
-        $this->postJson("/order/{$code}/pay", ['token' => $token, 'method' => 'bKash', 'sender' => '017', 'trxId' => 'x'])
-            ->assertStatus(422)->assertJsonStructure(['errors' => ['sender', 'trxId']]);
+        $bad = $this->postJson('/order', ['package' => 'sk8', 'name' => 'R', 'phone' => '123', 'email' => 'x', 'trxId' => '', 'sender' => '', 'method' => ''])->assertStatus(422);
+        $this->assertEqualsCanonicalizing(['name', 'phone', 'email', 'method', 'sender', 'trxId'], array_keys($bad->json('errors')));
+        foreach (['trxId', 'sender', 'method'] as $field) {
+            $this->postJson('/order', [$field => ''] + $good)->assertStatus(422)->assertJsonStructure(['errors' => [$field]]);
+        }
+        $this->assertSame(0, Order::count());
+        Mail::assertNothingSent();
 
         // screenshot is optional
-        $this->postJson("/order/{$code}/pay", ['token' => $token, 'method' => 'bKash', 'sender' => '01712345678', 'trxId' => 'abc12345xy'])->assertOk();
-        $order->refresh();
-        $this->assertSame('pending', $order->status);
-        $this->assertSame('ABC12345XY', $order->trx_id);
+        $code = $this->postJson('/order', $good)->assertOk()->json('orderId');
+        $order = Order::sole();
+        $this->assertSame([$code, 'pending', 'ABC12345XY'], [$order->code, $order->status, $order->trx_id]);
         $this->assertNull($order->screenshot_path);
         $this->assertNotNull($order->paid_at);
-        $this->assertNull($order->pay_token);
         Mail::assertSent(NewOrderAdmin::class, 1);
 
-        // paying twice is harmless; another order cannot reuse the TrxID
-        $this->postJson("/order/{$code}/pay", ['token' => $token, 'method' => 'bKash', 'sender' => '01712345678', 'trxId' => 'ABC12345XY'])->assertStatus(422);
-        $s2 = $this->postJson('/order', ['package' => 'sk8', 'name' => 'Karim', 'phone' => '01812345678', 'email' => 'k@example.com'])->json();
-        $this->postJson("/order/{$s2['orderId']}/pay", ['token' => $s2['token'], 'method' => 'Nagad', 'sender' => '01812345678', 'trxId' => 'ABC12345XY'])
-            ->assertStatus(422)->assertJsonStructure(['errors' => ['trxId']]);
-
-        // admin sees the unpaid order with a WhatsApp reminder
-        $this->actingAs($this->admin())->get('/admin/orders?status=unpaid')->assertOk()->assertSee($s2['orderId']);
-        $this->get('/admin/orders/'.$s2['orderId'])->assertOk()->assertSee('WhatsApp reminder')->assertSee('Not sent yet');
+        $this->actingAs($this->admin())->get('/admin/orders')->assertOk()->assertSee($code)->assertDontSee('Not paid yet');
         $this->get('/admin/orders/'.$code)->assertOk()->assertSee('No screenshot');
-        $this->get('/admin')->assertOk()->assertSee('1 not paid yet');
+    }
+
+    public function test_old_unpaid_orders_are_not_counted_but_can_still_be_paid(): void
+    {
+        $pkg = Package::where('slug', 'sk8')->first();
+        $old = Order::create(['code' => 'LL270101-OLD1', 'package_id' => $pkg->id, 'package_name' => $pkg->name_en, 'amount' => 499, 'name' => 'Karim',
+            'email' => 'k@example.com', 'phone' => '01812345678', 'status' => 'unpaid', 'pay_token' => hash('sha256', 'old-token')]);
+
+        $this->actingAs($this->admin())->get('/admin/orders')->assertOk()->assertSee('All (0)')->assertDontSee('LL270101-OLD1');
+        $this->get('/admin/orders?status=unpaid')->assertOk()->assertSee('LL270101-OLD1');
+        $this->get('/admin/orders/LL270101-OLD1')->assertOk()->assertSee('WhatsApp reminder');
+        $this->get('/admin')->assertOk()->assertSee('1 not paid yet')->assertDontSee('LL270101-OLD1');
+
+        $pay = ['method' => 'Nagad', 'sender' => '01812345678', 'trxId' => 'OLD12345'];
+        $this->postJson('/order/LL270101-OLD1/pay', ['token' => 'wrong'] + $pay)->assertStatus(422);
+        $this->postJson('/order/LL270101-OLD1/pay', ['token' => 'old-token'] + $pay)->assertOk();
+        $this->assertSame('pending', $old->refresh()->status);
+        Mail::assertSent(NewOrderAdmin::class, 1);
     }
 
     public function test_admin_pages_need_login(): void

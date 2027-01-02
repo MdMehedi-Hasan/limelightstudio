@@ -81,7 +81,7 @@ class DashboardController extends Controller
             'notDownloaded' => Order::where('status', 'approved')->where('download_count', 0)->count(),
             'oldestPending' => Order::where('status', 'pending')->oldest()->value('created_at'),
             'pendingList' => Order::where('status', 'pending')->oldest()->limit(5)->get(),
-            'recent' => Order::latest()->limit(6)->get(),
+            'recent' => Order::placed()->latest()->limit(6)->get(),
             'newEnquiries' => Enquiry::where('status', 'new')->count(),
             'enquiries' => Enquiry::latest()->limit(5)->get(),
         ]);

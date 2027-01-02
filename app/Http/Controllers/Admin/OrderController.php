@@ -18,7 +18,7 @@ class OrderController extends Controller
         $status = in_array($request->query('status'), Order::STATUSES, true) ? $request->query('status') : null;
 
         $orders = Order::query()
-            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->placed())
             ->when($request->query('package'), fn ($q, $p) => $q->whereHas('package', fn ($w) => $w->where('slug', $p)))
             ->search($request->query('q'))
             ->latest()

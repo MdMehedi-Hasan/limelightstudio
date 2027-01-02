@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class Order extends Model
 {
-    /** unpaid = order placed, payment details not sent yet; pending = paid, waiting for approval. */
+    /** pending = payment details sent, waiting for approval. unpaid = old rows only; orders are saved with their payment details. */
     public const STATUSES = ['unpaid', 'pending', 'approved', 'rejected'];
 
     public const METHODS = ['bKash', 'Nagad', 'Bank'];
@@ -34,6 +34,12 @@ class Order extends Model
         'amount' => 'integer',
         'download_count' => 'integer',
     ];
+
+    /** Real orders: payment details were sent. */
+    public function scopePlaced($q)
+    {
+        return $q->where('status', '!=', 'unpaid');
+    }
 
     public static function label(string $status): string
     {

@@ -250,38 +250,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .due b{font:600 30px Jost,sans-serif;color:var(--gold2)}
 .warn{font-size:14px!important}
 
-.order{display:block!important}
-.stepper{display:flex;gap:8px;list-style:none;margin:0 0 18px;padding:0;counter-reset:none}
-.stepper li{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);background:var(--deep);color:var(--mute);font-size:15px}
-.stepper li span{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line);font:600 14px Jost,sans-serif}
-.stepper li.on{border-color:var(--gold);color:var(--ink)}.stepper li.on span{background:var(--gold);border-color:var(--gold);color:#2a0810}
-.stepper li.done span{background:transparent;border-color:var(--gold);color:var(--gold2)}
-#orderForm,#payForm{font-family:"Hind Siliguri",Jost,sans-serif}
-#orderForm h3,#payForm h3{font-size:22px}
-.hint{color:var(--mute);margin:-6px 0 0;font-size:15px}
 .hint2{color:var(--mute);font-size:13px}
 .ferr{color:#ffb4a8;font-size:13.5px;min-height:0}.ferr:empty{display:none}
 input[aria-invalid=true],select[aria-invalid=true]{border-color:#e2715f}
-.paystep{display:grid;align-items:start;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px}
-.paystep[hidden],#orderForm[hidden]{display:none!important}
-.oid{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--gold);background:rgba(212,174,92,.1);padding:14px 16px;margin-bottom:12px}
-.oid small{display:block;color:var(--gold);font-size:13.5px}.oid b{font:600 24px Jost,sans-serif;letter-spacing:.04em;color:var(--gold2)}
-.oid button{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:2px;cursor:pointer;font:500 14px "Hind Siliguri",sans-serif}
+.fast{color:var(--gold2)!important;font-size:15px!important;margin:0 0 12px!important}
 .paysteps{margin:6px 0 14px;padding-left:20px;color:var(--ink);font-size:15.5px}.paysteps li{margin:4px 0}
-.refid{color:var(--gold2);font-family:Jost,sans-serif;letter-spacing:.03em}
-#payForm .seg{display:flex;gap:8px}
-#payForm .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);background:var(--deep);cursor:pointer;color:var(--ink)}
-#payForm .seg input{width:auto;min-height:0;accent-color:var(--gold)}
-#payForm .seg label:has(input:checked){border-color:var(--gold);background:rgba(212,174,92,.14)}
-.later{color:var(--mute);font-size:14px;margin:0}
-.fast{color:var(--gold2);font-size:15px;margin:-4px 0 12px}
-.linkbtn{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .heroprice{font:500 19px "Hind Siliguri",sans-serif;color:var(--ink);margin:-12px 0 26px}.heroprice b{color:var(--gold2);font:600 24px Jost,sans-serif}
 .card .deliv{color:var(--mute);font-size:14px;margin:0 0 14px}
 .mbuy{display:none}
 @media(max-width:820px){
- .paystep{grid-template-columns:1fr}
- .stepper li{flex-direction:column;gap:4px;padding:10px 6px;font-size:13.5px;text-align:center}
  .mbuy{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .2s ease,opacity .2s ease}
  .mbuy.away{transform:translateY(140%);opacity:0;pointer-events:none}
  body{padding-bottom:76px}
@@ -318,59 +295,47 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:#e2715f}
  <div class="wrap">
   <p class="kick">প্যাকেজ</p>
   <h2>আপনার প্যাকেজ বেছে নিন</h2>
-  <p style="color:var(--mute);max-width:42em;margin:14px 0 0">Limelight Studio-র নিজস্ব কালার গ্রেডিং প্রিসেট। আগে অর্ডার করুন, Order ID দিয়ে টাকা পাঠান, TrxID দিন। যাচাই হলেই প্রিসেট ফাইল আর ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।</p>
+  <p style="color:var(--mute);max-width:42em;margin:14px 0 0">Limelight Studio-র নিজস্ব কালার গ্রেডিং প্রিসেট। টাকা পাঠিয়ে TrxID সহ নিচের ফর্ম জমা দিন। যাচাই হলেই প্রিসেট ফাইল আর ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।</p>
   <div class="pr" id="pr"></div>
 
   <div class="order" id="order" style="scroll-margin-top:80px">
-   <ol class="stepper" aria-label="অর্ডারের ধাপ"><li class="on" id="st1"><span>1</span>অর্ডার</li><li id="st2"><span>2</span>পেমেন্ট</li><li id="st3"><span>3</span>ইমেইলে প্রিসেট</li></ol>
+   <div class="pay">
+    <h3>আগে টাকা পাঠান</h3>
+    <ol class="paysteps">
+     <li>নিচের যেকোনো নম্বরে <b>Send Money</b> করুন, অথবা ব্যাংকে ট্রান্সফার করুন।</li>
+     <li>প্যাকেজের দামের সমান টাকা পাঠান, <b>TrxID</b> রেখে দিন।</li>
+     <li>তারপর এই ফর্ম পূরণ করে অর্ডার জমা দিন।</li>
+    </ol>
+    <div class="due"><span>পাঠাতে হবে</span><b id="due"></b></div>
+    <div id="nums"></div>
+    <p class="fast">পেমেন্ট যাচাই হওয়ার সাথে সাথেই প্রিসেট আপনার ইমেইলে চলে যাবে।</p>
+   </div>
 
-   <form id="orderForm" novalidate>
-    <h3 class="full">আপনার তথ্য দিন</h3>
-    <p class="full hint">আগে অর্ডার করুন, Order ID পান, তারপর টাকা পাঠান। টাকা পাঠানোর আগেই আপনার অর্ডার আমাদের কাছে থাকবে।</p>
+   <form id="presetForm" novalidate>
     <label class="full">প্যাকেজ<select id="pPkg"></select><small class="ferr" data-for="package"></small></label>
     <label>আপনার নাম<input id="pName" autocomplete="name" placeholder="যেমন Rahim Ahmed"><small class="ferr" data-for="name"></small></label>
     <label>মোবাইল নম্বর<input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"><small class="ferr" data-for="phone"></small></label>
     <label class="full">ইমেইল (এখানেই প্রিসেট ফাইল ও ডাউনলোড লিংক যাবে)<input id="pEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com"><small class="hint2">যেকোনো ইমেইল চলবে: Gmail, Yahoo, Outlook।</small><small class="ferr" data-for="email"></small></label>
+    <div class="full"><span style="font-size:14px;color:var(--mute)">কোথা থেকে পাঠিয়েছেন</span>
+     <div class="seg" style="margin-top:6px"><label><input type="radio" name="pm" value="bKash" checked> bKash</label><label><input type="radio" name="pm" value="Nagad"> Nagad</label><label><input type="radio" name="pm" value="Bank"> ব্যাংক</label></div>
+     <small class="ferr" data-for="method"></small>
+    </div>
+    <label><span id="lSender">যে নম্বর থেকে পাঠিয়েছেন</span><input id="pSender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"><small class="ferr" data-for="sender"></small></label>
+    <label><span id="lTrx">TrxID</span><input id="pTrx" autocapitalize="characters" placeholder="যেমন 9KJ4XQ2B7M"><small class="ferr" data-for="trxId"></small></label>
+    <label class="full drop" id="drop">
+     <input id="pFile" type="file" accept="image/*">
+     <span id="dropTxt">পেমেন্টের স্ক্রিনশট (ঐচ্ছিক) — থাকলে এখানে দিন। শুধু TrxID দিলেও যাচাই হবে।</span>
+    </label>
+    <small class="ferr full" data-for="file"></small>
     <label class="full lic"><input type="checkbox" id="pLic"> <span>আমি রাজি যে এই প্রিসেট শুধু আমার নিজের কাজে ব্যবহার করব। ফাইল বা লিংক অন্য কাউকে দেওয়া, শেয়ার বা বিক্রি করা নিষেধ — প্রতিটি কপিতে ক্রেতার নাম ও অর্ডার আইডি যুক্ত থাকে।</span></label>
     <small class="ferr full" data-for="lic"></small>
-    <p class="err" id="oErr" role="alert"></p>
-    <button class="btn full" type="submit" id="oSubmit">অর্ডার করুন</button>
+    <p class="err" id="pErr" role="alert"></p>
+    <button class="btn full" type="submit" id="pSubmit">অর্ডার জমা দিন</button>
    </form>
-
-   <div class="paystep" id="payStep" hidden>
-    <div class="pay">
-     <div class="oid"><div><small>আপনার Order ID</small><b id="oId"></b></div><button type="button" id="oIdCopy">কপি</button></div>
-     <div class="due"><span>পাঠাতে হবে</span><b id="due"></b></div>
-     <p class="fast">পেমেন্ট যাচাই হওয়ার সাথে সাথেই প্রিসেট আপনার ইমেইলে চলে যাবে।</p>
-     <ol class="paysteps">
-      <li>নিচের যেকোনো নম্বরে <b>Send Money</b> করুন, অথবা ব্যাংকে ট্রান্সফার করুন।</li>
-      <li><b>Reference</b>-এর ঘরে লিখুন: <b class="refid" id="refId"></b></li>
-      <li>টাকা পাঠানোর পর এই পেজের ফর্মে TrxID দিন।</li>
-     </ol>
-     <div id="nums"></div>
-    </div>
-    <form id="payForm" novalidate>
-     <h3 class="full">টাকা পাঠানোর পর এই তথ্য দিন</h3>
-     <div class="full"><span style="font-size:14px;color:var(--mute)">কোথা থেকে পাঠিয়েছেন</span>
-      <div class="seg" style="margin-top:6px"><label><input type="radio" name="pm" value="bKash" checked> bKash</label><label><input type="radio" name="pm" value="Nagad"> Nagad</label><label><input type="radio" name="pm" value="Bank"> ব্যাংক</label></div>
-      <small class="ferr" data-for="method"></small>
-     </div>
-     <label><span id="lSender">যে নম্বর থেকে পাঠিয়েছেন</span><input id="pSender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"><small class="ferr" data-for="sender"></small></label>
-     <label><span id="lTrx">TrxID</span><input id="pTrx" autocapitalize="characters" placeholder="যেমন 9KJ4XQ2B7M"><small class="ferr" data-for="trxId"></small></label>
-     <label class="full drop" id="drop">
-      <input id="pFile" type="file" accept="image/*">
-      <span id="dropTxt">পেমেন্টের স্ক্রিনশট (ঐচ্ছিক) — থাকলে এখানে দিন। শুধু TrxID দিলেও যাচাই হবে।</span>
-     </label>
-     <small class="ferr full" data-for="file"></small>
-     <p class="err" id="pErr" role="alert"></p>
-     <button class="btn full" type="submit" id="pSubmit">পেমেন্ট জমা দিন</button>
-     <p class="later full">এখনই পাঠাতে না পারলে চিন্তা নেই, আপনার অর্ডার সংরক্ষিত আছে। পরে এই পেজে ফিরলে এখান থেকেই শেষ করতে পারবেন। <button type="button" class="linkbtn" id="changeOrder">অন্য প্যাকেজ নিতে চান?</button></p>
-    </form>
-   </div>
 
    <dialog class="okbox" id="okBox" aria-labelledby="okT">
     <div class="okic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h3 id="okT">পেমেন্ট জমা হয়েছে!</h3>
+    <h3 id="okT">অর্ডার জমা হয়েছে!</h3>
     <p class="oksub">ধন্যবাদ! পেমেন্ট যাচাই হওয়ার সাথে সাথেই প্রিসেট ফাইল আর ডাউনলোড লিংক আপনার ইমেইলে চলে যাবে।</p>
     <dl id="okList"></dl>
     <p class="oknote">অর্ডার আইডিটি সংরক্ষণ করে রাখুন। ইমেইল না পেলে Spam ফোল্ডার দেখুন, তারপর এই আইডি দিয়ে <a href="https://www.facebook.com/limelightsk">Facebook পেজে</a> মেসেজ দিন।</p>
@@ -440,8 +405,8 @@ $('for').innerHTML=[
 ].map(f=>`<div><b>${f[0]}</b><p>${f[1]}</p></div>`).join('');
 $('how4').innerHTML=[
  ['প্যাকেজ বেছে নিন','নিচের তিনটি প্যাকেজ থেকে আপনার পছন্দেরটি বেছে নিন।'],
- ['অর্ডার করুন','প্যাকেজ বেছে নাম, মোবাইল আর ইমেইল দিন। সাথে সাথে আপনার Order ID পাবেন।'],
- ['টাকা পাঠান','bKash / Nagad-এ Send Money বা ব্যাংক ট্রান্সফার করুন, Reference-এ Order ID লিখুন, তারপর TrxID দিন।'],
+ ['টাকা পাঠান','bKash / Nagad-এ Send Money বা ব্যাংক ট্রান্সফার করে প্যাকেজের সমান টাকা পাঠান, TrxID রেখে দিন।'],
+ ['ফর্ম জমা দিন','নাম, মোবাইল, ইমেইল আর TrxID দিয়ে অর্ডার জমা দিন। সাথে সাথে আপনার Order ID পাবেন।'],
  ['ইমেইলে প্রিসেট পান','পেমেন্ট যাচাই হলেই আপনার নামে তৈরি প্রিসেট ফাইল আর ডাউনলোড লিংক ইমেইলে চলে যাবে।']
 ].map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p></li>`).join('');
 $('qa').innerHTML=[
@@ -453,7 +418,7 @@ $('qa').innerHTML=[
  ['সব ছবিতে কি একদম একই রকম দেখাবে?','প্রিসেট একটা শক্ত ভিত্তি দেয়, তবে প্রতিটি ছবির আলো আলাদা। তাই কখনো কখনো এক্সপোজার বা হোয়াইট ব্যালান্স সামান্য ঠিক করে নিতে হতে পারে।'],
  ['কোন কোন মাধ্যমে পেমেন্ট করা যায়?','bKash, Nagad (দুটোই Personal — Send Money) এবং The City Bank PLC-তে ব্যাংক ট্রান্সফার। যেভাবে পাঠাবেন, ফর্মে সেটি সিলেক্ট করুন।'],
  ['ব্যাংক ট্রান্সফারে কতদিন লাগে?','অন্য ব্যাংক থেকে পাঠালে টাকা অ্যাকাউন্টে জমা হতে সময় লাগতে পারে। টাকা জমা হওয়ার পর যাচাই করে আমরা লিংক পাঠাই। দ্রুত পেতে চাইলে bKash বা Nagad ব্যবহার করুন।'],
- ['টাকা পাঠানোর আগেই পেজ বন্ধ হয়ে গেলে?','আপনার অর্ডার সংরক্ষিত থাকে। একই ফোনে পেজটি আবার খুললে পেমেন্টের ধাপ থেকেই শুরু করতে পারবেন, অথবা Order ID দিয়ে Facebook পেজে মেসেজ দিন।'],
+ ['ফর্ম জমা দেওয়ার আগেই পেজ বন্ধ হয়ে গেলে?','ফর্ম জমা না দিলে অর্ডার হয় না। পেজটি আবার খুলে ফর্ম পূরণ করুন। টাকা আগেই পাঠিয়ে থাকলে আবার পাঠাবেন না, সেই TrxID-ই দিন।'],
  ['ভুল TrxID দিয়ে ফেললে?','Order ID আর সঠিক TrxID দিয়ে আমাদের Facebook পেজে মেসেজ দিন, আমরা ঠিক করে দেব।']
 ].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
 // ===== Presets: Apps Script deploy korar por "Web app URL" ta ekhane boshao =====
@@ -475,11 +440,7 @@ const en=x=>String(x).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.i
 const val=id=>en($(id).value.trim());
 const ph=x=>en(x).replace(/[\s\-()]/g,'').replace(/^(\+?88|0088)0/,'0');
 const e164=x=>'+880'+x.replace(/^0/,'');
-const KEY='ll_order';
-const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign({ts:Date.now()},o)));}catch(_){}};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&Date.now()-o.ts<3*864e5?o:null;}catch(_){return null;}};
-const forget=()=>{try{localStorage.removeItem(KEY);}catch(_){}};
-let cur=null; // the order waiting for payment: {id, token, pkg, name, phone, email}
+try{localStorage.removeItem('ll_order');}catch(_){} // left over from the old step-by-step checkout
 
 // ---- field errors: every problem shown under its own field, all at once ----
 const fieldMap={package:'pPkg',name:'pName',phone:'pPhone',email:'pEmail',lic:'pLic',method:null,sender:'pSender',trxId:'pTrx',file:'pFile'};
@@ -493,30 +454,18 @@ function showErrs(form,errs){
  });
  if(first)first.focus({preventScroll:false});
 }
-document.addEventListener('input',e=>{const f=e.target.closest('#orderForm,#payForm');if(!f)return;e.target.removeAttribute('aria-invalid');const k=Object.keys(fieldMap).find(k=>fieldMap[k]===e.target.id);if(k){const sl=f.querySelector(`.ferr[data-for="${k}"]`);if(sl)sl.textContent='';}});
+document.addEventListener('input',e=>{const f=e.target.closest('#presetForm');if(!f)return;e.target.removeAttribute('aria-invalid');const k=Object.keys(fieldMap).find(k=>fieldMap[k]===e.target.id);if(k){const sl=f.querySelector(`.ferr[data-for="${k}"]`);if(sl)sl.textContent='';}});
 
-// ---- step switching ----
-function stage(n){
- ['st1','st2','st3'].forEach((id,i)=>{$(id).classList.toggle('on',i+1===n);$(id).classList.toggle('done',i+1<n);});
- $('orderForm').hidden=n!==1;$('payStep').hidden=n!==2;
-}
-function showPay(o){
- cur=o;const k=pkgById(o.pkg)||presets[0];
- $('oId').textContent=o.id;$('refId').textContent=o.id;$('due').textContent='৳'+k.p;
- if(!$('pSender').value)$('pSender').value=o.phone||'';
- stage(2);
-}
 const pmv=()=>document.querySelector('input[name=pm]:checked').value;
-const setPm=()=>{const b=pmv()==='Bank';$('lSender').textContent=b?'যে অ্যাকাউন্ট থেকে পাঠিয়েছেন (নাম বা নম্বর)':'যে নম্বর থেকে পাঠিয়েছেন';$('pSender').type=b?'text':'tel';$('pSender').inputMode=b?'text':'tel';$('pSender').placeholder=b?'যেমন Rahim, BRAC ****1234':'01XXXXXXXXX';if(b&&cur&&$('pSender').value===cur.phone)$('pSender').value='';if(!b&&cur&&!$('pSender').value)$('pSender').value=cur.phone||'';$('lTrx').textContent=b?'ট্রানজেকশন / রেফারেন্স নম্বর':'TrxID';$('pTrx').placeholder=b?'ব্যাংক রিসিটে দেওয়া নম্বর':'যেমন 9KJ4XQ2B7M';};
+const setPm=()=>{const b=pmv()==='Bank';$('lSender').textContent=b?'যে অ্যাকাউন্ট থেকে পাঠিয়েছেন (নাম বা নম্বর)':'যে নম্বর থেকে পাঠিয়েছেন';$('pSender').type=b?'text':'tel';$('pSender').inputMode=b?'text':'tel';$('pSender').placeholder=b?'যেমন Rahim, BRAC ****1234':'01XXXXXXXXX';$('lTrx').textContent=b?'ট্রানজেকশন / রেফারেন্স নম্বর':'TrxID';$('pTrx').placeholder=b?'ব্যাংক রিসিটে দেওয়া নম্বর':'যেমন 9KJ4XQ2B7M';};
 document.querySelectorAll('input[name=pm]').forEach(r=>r.addEventListener('change',setPm));
-const setBtn=()=>{const k=pkgById($('pPkg').value);$('oSubmit').textContent=k?`অর্ডার করুন — ৳${k.p}`:'অর্ডার করুন';};
-setBtn();$('pPkg').addEventListener('change',setBtn);
+const setDue=()=>{const k=pkgById($('pPkg').value);$('due').textContent=k?'৳'+k.p:'';};
+setDue();$('pPkg').addEventListener('change',setDue);
 
 $('pr').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k0=pkgById(b.dataset.buy);ecom('add_to_cart',[gaItem(k0)]);
- if(cur&&cur.pkg!==b.dataset.buy){cur=null;forget();stage(1);}
- if(!cur){$('pPkg').value=b.dataset.buy;setBtn();}
+ $('pPkg').value=b.dataset.buy;setDue();
  $('order').scrollIntoView({behavior:'smooth',block:'start'});});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy],#oIdCopy');if(!b)return;const t=b.id==='oIdCopy'?$('oId').textContent:b.dataset.copy;try{await navigator.clipboard.writeText(t);b.textContent='কপি হয়েছে';}catch(_){b.textContent=t;}setTimeout(()=>b.textContent='কপি',1800);});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy;try{await navigator.clipboard.writeText(t);b.textContent='কপি হয়েছে';}catch(_){b.textContent=t;}setTimeout(()=>b.textContent='কপি',1800);});
 
 async function post(url,body){
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF},body:JSON.stringify(body)});
@@ -525,29 +474,6 @@ async function post(url,body){
  const j=await r.json().catch(()=>({ok:false,error:'জমা দেওয়া যায়নি। আবার চেষ্টা করুন।'}));
  return j;
 }
-
-// ---- step 1: create the order ----
-$('orderForm').addEventListener('input',()=>{if(checkoutStarted)return;checkoutStarted=true;ecom('begin_checkout',[gaItem(pkgById($('pPkg').value))]);},{once:false});
-$('orderForm').addEventListener('submit',async e=>{
- e.preventDefault();const f=e.target;clearErrs(f);$('oErr').textContent='';
- const errs={};
- if(val('pName').length<2)errs.name='আপনার নাম লিখুন।';
- if(!/^01\d{9}$/.test(ph($('pPhone').value)))errs.phone='সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।';
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('pEmail')))errs.email='সঠিক ইমেইল দিন, যেমন name@gmail.com।';
- if(!$('pLic').checked)errs.lic='শর্তে রাজি হলে টিক দিন।';
- if(Object.keys(errs).length)return showErrs(f,errs);
- const btn=$('oSubmit');btn.disabled=true;btn.textContent='অর্ডার হচ্ছে…';
- try{
-  const body={package:$('pPkg').value,name:val('pName'),phone:ph($('pPhone').value),email:val('pEmail').toLowerCase(),website:''};
-  const j=await post('{{ route('order.store') }}',body);
-  if(!j.ok){if(j.errors)showErrs(f,j.errors);else $('oErr').textContent=j.error||'জমা দেওয়া যায়নি।';return;}
-  const o={id:j.orderId,token:j.token,pkg:body.package,name:body.name,phone:body.phone,email:body.email};
-  save(o);ecom('add_payment_info',[gaItem(pkgById(o.pkg))]);
-  showPay(o);$('order').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(x){$('oErr').textContent=x.message||'জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';}
- finally{btn.disabled=false;setBtn();}
-});
-$('changeOrder').addEventListener('click',()=>{cur=null;forget();stage(1);$('order').scrollIntoView({behavior:'smooth',block:'start'});});
 
 // ---- optional screenshot ----
 let shot=null;
@@ -568,50 +494,45 @@ $('pFile').addEventListener('change',e=>pick(e.target.files[0]));
 ['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
 $('drop').addEventListener('drop',e=>{e.preventDefault();pick(e.dataTransfer.files[0]);});
 
-// ---- step 2: payment details ----
-$('payForm').addEventListener('submit',async e=>{
+// ---- submit: details + payment together. Nothing is saved (and no purchase is tracked) unless all of it is valid. ----
+$('presetForm').addEventListener('input',()=>{if(checkoutStarted)return;checkoutStarted=true;ecom('begin_checkout',[gaItem(pkgById($('pPkg').value))]);});
+$('presetForm').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target;clearErrs(f);$('pErr').textContent='';
- if(!cur){stage(1);return;}
  const bank=pmv()==='Bank';const trx=val('pTrx').toUpperCase().replace(/\s/g,'');
  const sender=bank?val('pSender'):ph($('pSender').value);
  const errs={};
+ if(val('pName').length<2)errs.name='আপনার নাম লিখুন।';
+ if(!/^01\d{9}$/.test(ph($('pPhone').value)))errs.phone='সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('pEmail')))errs.email='সঠিক ইমেইল দিন, যেমন name@gmail.com।';
  if(bank?sender.length<3:!/^01\d{9}$/.test(sender))errs.sender=bank?'যে অ্যাকাউন্ট থেকে পাঠিয়েছেন তার নাম বা নম্বর দিন।':'যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন, যেমন 01712345678।';
  if(bank?!/^[A-Z0-9\-\/]{4,30}$/.test(trx):!/^[A-Z0-9]{8,12}$/.test(trx))errs.trxId=bank?'ব্যাংকের ট্রানজেকশন / রেফারেন্স নম্বর দিন।':'TrxID সঠিক নয়। bKash/Nagad মেসেজে ৮–১২ অক্ষরের TrxID থাকে, যেমন 9KJ4XQ2B7M।';
+ if(!$('pLic').checked)errs.lic='শর্তে রাজি হলে টিক দিন।';
  if(Object.keys(errs).length)return showErrs(f,errs);
  const btn=$('pSubmit');btn.disabled=true;btn.textContent='জমা হচ্ছে…';
  try{
-  const body={token:cur.token,method:pmv(),sender,trxId:trx};
-  if(shot){body.mime='image/jpeg';body.file=shot.split(',')[1];}
-  const j=await post('{{ url('/order') }}/'+encodeURIComponent(cur.id)+'/pay',body);
+  const pk=pkgById($('pPkg').value),name=val('pName'),phone=ph($('pPhone').value),email=val('pEmail').toLowerCase(),method=pmv();
+  const body={package:pk.id,name,phone,email,method,sender,trxId:trx,website:''};
+  if(shot){body.mime=(shot.match(/^data:([^;]+)/)||[])[1]||'image/jpeg';body.file=shot.split(',')[1];}
+  const j=await post('{{ route('order.store') }}',body);
   if(!j.ok){if(j.errors)showErrs(f,j.errors);else $('pErr').textContent=j.error||'জমা দেওয়া যায়নি।';return;}
-  const pk=pkgById(cur.pkg)||presets[0];
-  const rows=[['অর্ডার আইডি',cur.id,'id'],['প্যাকেজ',pk.n],['পরিমাণ','৳'+pk.p],['পেমেন্ট',{bKash:'bKash',Nagad:'Nagad',Bank:'ব্যাংক ট্রান্সফার'}[pmv()]],['TrxID / রেফারেন্স',trx],['ইমেইল',cur.email]];
+  const rows=[['অর্ডার আইডি',j.orderId,'id'],['প্যাকেজ',pk.n],['পরিমাণ','৳'+pk.p],['পেমেন্ট',{bKash:'bKash',Nagad:'Nagad',Bank:'ব্যাংক ট্রান্সফার'}[method]],['TrxID / রেফারেন্স',trx],['ইমেইল',email]];
   $('okList').innerHTML='';
   rows.forEach(([k,v2,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=v2;if(c)dd.className=c;d.append(t,dd);$('okList').append(d);});
-  $('okCopy').dataset.id=cur.id;$('okCopy').textContent='আইডি কপি করুন';
-  let fired=[];try{fired=JSON.parse(sessionStorage.getItem('ll_purchases')||'[]');}catch(_){}
-  if(!j.already&&!fired.includes(cur.id)){
-   const nm=cur.name.split(/\s+/);
-   ecom('purchase',[gaItem(pk)],{ecommerce:{transaction_id:cur.id,payment_type:pmv()},top:{user_data:{
-    email:cur.email,phone_number:e164(cur.phone),
-    address:{first_name:nm[0]||'',last_name:nm.slice(1).join(' '),country:'BD'}},
-    payment_sender:bank?sender:e164(sender),transaction_ref:trx}});
-   try{fired.push(cur.id);sessionStorage.setItem('ll_purchases',JSON.stringify(fired.slice(-20)));}catch(_){}
-  }
-  forget();cur=null;checkoutStarted=false;stage(3);
+  $('okCopy').dataset.id=j.orderId;$('okCopy').textContent='আইডি কপি করুন';
+  const nm=name.split(/\s+/);
+  ecom('purchase',[gaItem(pk)],{ecommerce:{transaction_id:j.orderId,payment_type:method},top:{user_data:{
+   email,phone_number:e164(phone),
+   address:{first_name:nm[0]||'',last_name:nm.slice(1).join(' '),country:'BD'}},
+   payment_sender:bank?sender:e164(sender),transaction_ref:trx}});
   $('okBox').showModal();
-  ['orderForm','payForm'].forEach(id=>$(id).reset());shot=null;$('dropTxt').textContent=dropDefault;setPm();setBtn();
+  f.reset();checkoutStarted=false;shot=null;$('dropTxt').textContent=dropDefault;setPm();setDue();
  }catch(x){$('pErr').textContent=x.message||'জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';}
- finally{btn.disabled=false;btn.textContent='পেমেন্ট জমা দিন';}
+ finally{btn.disabled=false;btn.textContent='অর্ডার জমা দিন';}
 });
 
-$('okClose').addEventListener('click',()=>{$('okBox').close();stage(1);});
-$('okBox').addEventListener('close',()=>stage(1));
+$('okClose').addEventListener('click',()=>$('okBox').close());
 $('okBox').addEventListener('click',e=>{if(e.target===$('okBox'))$('okBox').close();});
 $('okCopy').addEventListener('click',async()=>{const b=$('okCopy');try{await navigator.clipboard.writeText(b.dataset.id);b.textContent='কপি হয়েছে';}catch(_){b.textContent=b.dataset.id;}});
-
-// An order started earlier on this phone and not paid yet: continue from the payment step.
-{const o=load();if(o&&o.id&&o.token){$('pPkg').value=o.pkg;setBtn();showPay(o);}}
 
 // Mobile buy button: hide it while the packages / order area is on screen.
 if('IntersectionObserver' in window){const seen=new Map();const io=new IntersectionObserver(es=>{es.forEach(x=>seen.set(x.target,x.isIntersecting));$('mbuy').classList.toggle('away',[...seen.values()].some(Boolean));},{threshold:0.05});io.observe($('plans'));const hc=document.querySelector('.ph .cta');if(hc)io.observe(hc);}
