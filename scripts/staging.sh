@@ -11,6 +11,7 @@ main() {
   curl -fsSL "$repo/laravel" | tar -xz -C "$tmp/base" --strip-components=1
   local backup="$HOME/staging-backup-$(date +%Y%m%d-%H%M%S)" f n=0
   cd "$tmp/new"
+  find app config resources routes database/migrations -type f > "$tmp/files"   # no <(...): this host has no /dev/fd
   while IFS= read -r f; do
     cmp -s "$f" "$site/$f" && continue
     if [ -e "$site/$f" ]; then
@@ -18,7 +19,7 @@ main() {
       mkdir -p "$backup/$(dirname "$f")"; cp -p "$site/$f" "$backup/$f"
     fi
     mkdir -p "$site/$(dirname "$f")"; cp "$f" "$site/$f"; echo "updated $f"; n=$((n+1))
-  done < <(find app config resources routes database/migrations -type f)
+  done < "$tmp/files"
   cd "$site"
   php artisan migrate --force
   php artisan config:cache; php artisan route:cache; php artisan view:cache
